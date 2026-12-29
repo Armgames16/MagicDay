@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -83,6 +84,19 @@ function readMessages() {
 
 function saveMessages(data) {
     saveFile(MESSAGES_FILE, data);
+}
+
+// ===============================
+// HTML ESCAPE
+// ===============================
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 // ===============================
@@ -224,6 +238,7 @@ async function sendTelegramMessage(message) {
         }
 
         return true;
+
     } catch (error) {
         console.error("Telegram notification error:", error);
         return false;
@@ -572,33 +587,77 @@ app.delete("/api/invitations/:id", requireAdmin, (req, res) => {
 
 app.post("/api/orders", async (req, res) => {
     try {
-        const orderData = req.body;
+        const orderData = req.body || {};
+
+        // Customer name
+        const customerName = String(
+            orderData.name ||
+            [orderData.firstName, orderData.lastName]
+                .filter(Boolean)
+                .join(" ") ||
+            ""
+        ).trim();
+
+        // Customer information
+        const phone = String(orderData.phone || "").trim();
+        const email = String(orderData.email || "").trim();
+        const customerMessage = String(
+            orderData.message || orderData.customerMessage || ""
+        ).trim();
+
+        // Invitation information
+        const invitationName = String(
+            orderData.invitation ||
+            orderData.invitationName ||
+            orderData.invitationTitle ||
+            orderData.title ||
+            ""
+        ).trim();
+
+        // Price
+        const totalPrice =
+            orderData.totalPrice ??
+            orderData.finalPrice ??
+            orderData.price ??
+            orderData.basePrice ??
+            0;
 
         const order = {
             ...orderData,
+
+            name: customerName,
+            phone,
+            email,
+            message: customerMessage,
+
+            invitation: invitationName,
+            totalPrice: Number(totalPrice) || 0,
+
             id: Date.now().toString(),
             status: "Նոր",
             createdAt: new Date().toISOString()
         };
 
+        // Save order
         const orders = readOrders();
 
         orders.unshift(order);
         saveOrders(orders);
 
-        const customerName = [
-            order.firstName,
-            order.lastName
-        ].filter(Boolean).join(" ");
+        // Format price
+        const formattedPrice =
+            new Intl.NumberFormat("hy-AM").format(order.totalPrice) + " ֏";
 
-        await sendTelegramMessage(
+        // Telegram notification
+        const telegramMessage =
             `🛍️ <b>Նոր պատվեր — Magic Day</b>\n\n` +
-            `👤 Անուն՝ ${customerName || "Նշված չէ"}\n` +
-            `📞 Հեռախոս՝ ${order.phone || "Նշված չէ"}\n` +
-            `📧 Email՝ ${order.email || "Նշված չէ"}\n` +
-            `💌 Հրավիրատոմս՝ ${order.invitationTitle || order.title || "Նշված չէ"}\n` +
-            `💰 Գին՝ ${order.finalPrice || order.price || "Նշված չէ"}`
-        );
+            `👤 Անուն՝ ${escapeHTML(customerName || "Նշված չէ")}\n` +
+            `📞 Հեռախոս՝ ${escapeHTML(phone || "Նշված չէ")}\n` +
+            `📧 Email՝ ${escapeHTML(email || "Նշված չէ")}\n` +
+            `💌 Հրավիրատոմս՝ ${escapeHTML(invitationName || "Նշված չէ")}\n` +
+            `💰 Գին՝ ${escapeHTML(formattedPrice)}`;
+
+        await sendTelegramMessage(telegramMessage);
 
         res.status(201).json({
             success: true,
@@ -655,7 +714,6 @@ app.delete("/api/orders/:id", requireAdmin, (req, res) => {
         });
     }
 });
-
 
 // ===============================
 // CONTACT MESSAGES API
@@ -734,12 +792,12 @@ app.post("/api/messages", async (req, res) => {
 
         await sendTelegramMessage(
             `📩 <b>Նոր հաղորդագրություն — Magic Day</b>\n\n` +
-            `👤 Անուն՝ ${customerName}\n` +
-            `📞 Հեռախոս՝ ${contactMessage.phone}\n` +
-            `📧 Email՝ ${contactMessage.email || "Նշված չէ"}\n` +
-            `🎉 Միջոցառում՝ ${contactMessage.eventType || "Նշված չէ"}\n` +
-            `💬 Պատասխանի եղանակ՝ ${responseMethod}\n\n` +
-            `📝 Հաղորդագրություն՝ ${contactMessage.message}`
+            `👤 Անուն՝ ${escapeHTML(customerName)}\n` +
+            `📞 Հեռախոս՝ ${escapeHTML(contactMessage.phone)}\n` +
+            `📧 Email՝ ${escapeHTML(contactMessage.email || "Նշված չէ")}\n` +
+            `🎉 Միջոցառում՝ ${escapeHTML(contactMessage.eventType || "Նշված չէ")}\n` +
+            `💬 Պատասխանի եղանակ՝ ${escapeHTML(responseMethod)}\n\n` +
+            `📝 Հաղորդագրություն՝ ${escapeHTML(contactMessage.message)}`
         );
 
         res.status(201).json({
@@ -931,50 +989,6 @@ async function sendTelegramMessageToChat(chatId, message) {
 
     return result;
 }
-
-// ===============================
-// ADMIN MESSAGES API
-// ===============================
-
-// Get messages
-
-app.get("/api/messages", requireAdmin, (req, res) => {
-    res.json(readMessages());
-});
-
-// Delete message
-
-app.delete("/api/messages/:id", requireAdmin, (req, res) => {
-    try {
-        const messages = readMessages();
-
-        const updated = messages.filter(
-            item => String(item.id) !== String(req.params.id)
-        );
-
-        if (updated.length === messages.length) {
-            return res.status(404).json({
-                success: false,
-                message: "Հաղորդագրությունը չի գտնվել։"
-            });
-        }
-
-        saveMessages(updated);
-
-        res.json({
-            success: true,
-            message: "Հաղորդագրությունը հեռացվեց։"
-        });
-
-    } catch (error) {
-        console.error("Delete message error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Չհաջողվեց հեռացնել հաղորդագրությունը։"
-        });
-    }
-});
 
 // ===============================
 // ERROR HANDLER
