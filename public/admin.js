@@ -1,752 +1,1116 @@
 
-const API_BASE = "";
+require("dotenv").config();
 
-let adminPassword = "";
-let invitations = [];
-let orders = [];
-let messages = [];
-let editingId = null;
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const multer = require("multer");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 
-// DOM ELEMENTS
-const loginPanel = document.getElementById("adminLogin");
-const dashboard = document.getElementById("adminDashboard");
-const loginForm = document.getElementById("loginForm");
-const loginMessage = document.getElementById("loginMessage");
-const passwordInput = document.getElementById("adminPassword");
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-const invitationForm = document.getElementById("invitationForm");
-const invitationList = document.getElementById("adminInvitationsList");
-const ordersList = document.getElementById("adminOrdersList");
-const messagesList = document.getElementById("adminMessagesList");
+// ===============================
+// PATHS
+// ===============================
 
-const imageInput = document.getElementById("invCover");
-const imagePreview = document.getElementById("imagePreview");
-const imagePreviewImg = document.getElementById("imagePreviewImg");
+const PUBLIC_DIR = path.join(__dirname, "public");
+const UPLOADS_DIR = path.join(PUBLIC_DIR, "uploads");
 
-const formMessage = document.getElementById("invFormMessage");
-const saveButton = document.getElementById("saveInvitationBtn");
-const cancelEditButton = document.getElementById("cancelEditBtn");
+const ORDERS_FILE = path.join(__dirname, "orders.json");
+const INVITATIONS_FILE = path.join(__dirname, "invitations.json");
+const MESSAGES_FILE = path.join(__dirname, "messages.json");
 
+// ===============================
+// INITIAL SETUP
+// ===============================
 
-// HELPERS
-function formatPrice(price) {
-    return new Intl.NumberFormat("hy-AM").format(Number(price) || 0) + " ֏";
+if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
-
-    if (className) element.className = className;
-    if (text !== undefined && text !== null) {
-        element.textContent = String(text);
+function initializeFile(filePath) {
+    if (!fs.existsSync(filePath)) {
+        fs.writeFileSync(filePath, "[]", "utf8");
     }
-
-    return element;
 }
 
-function formatDate(value) {
-    if (!value) return "Ամսաթիվ նշված չէ";
+initializeFile(ORDERS_FILE);
+initializeFile(INVITATIONS_FILE);
+initializeFile(MESSAGES_FILE);
 
-    const date = new Date(value);
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(PUBLIC_DIR));
 
-    if (Number.isNaN(date.getTime())) {
-        return "Ամսաթիվ նշված չէ";
+// ===============================
+// JSON HELPERS
+// ===============================
+
+function readFile(filePath) {
+    try {
+        const data = fs.readFileSync(filePath, "utf8");
+        const parsed = JSON.parse(data || "[]");
+
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.error(`File read error (${path.basename(filePath)}):`, error);
+        return [];
     }
-
-    return date.toLocaleString("hy-AM");
 }
 
-async function adminFetch(url, options = {}) {
-    const headers = new Headers(options.headers || {});
-    headers.set("x-admin-password", adminPassword);
-
-    if (options.body && !(options.body instanceof FormData)) {
-        headers.set("Content-Type", "application/json");
-    }
-
-    const response = await fetch(`${API_BASE}${url}`, {
-        ...options,
-        headers
-    });
-
-    if (response.status === 401 || response.status === 403) {
-        throw new Error("Գաղտնաբառը սխալ է կամ մուտքի իրավունքը բացակայում է։");
-    }
-
-    return response;
+function saveFile(filePath, data) {
+    fs.writeFileSync(
+        filePath,
+        JSON.stringify(data, null, 2),
+        "utf8"
+    );
 }
 
-async function getJson(response, defaultMessage) {
-    let result;
+function readOrders() {
+    return readFile(ORDERS_FILE);
+}
+
+function saveOrders(data) {
+    saveFile(ORDERS_FILE, data);
+}
+
+function readInvitations() {
+    return readFile(INVITATIONS_FILE);
+}
+
+function saveInvitations(data) {
+    saveFile(INVITATIONS_FILE, data);
+}
+
+function readMessages() {
+    return readFile(MESSAGES_FILE);
+}
+
+function saveMessages(data) {
+    saveFile(MESSAGES_FILE, data);
+}
+
+// ===============================
+// HTML ESCAPE
+// ===============================
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// ===============================
+// ADMIN AUTHENTICATION
+// ===============================
+
+function requireAdmin(req, res, next) {
+    const password = req.headers["x-admin-password"];
+
+    if (!process.env.ADMIN_PASSWORD) {
+        return res.status(500).json({
+            success: false,
+            message: "ADMIN_PASSWORD-ը կարգավորված չէ։"
+        });
+    }
+
+    if (password !== process.env.ADMIN_PASSWORD) {
+        return res.status(401).json({
+            success: false,
+            message: "Մուտքն արգելված է։ Սխալ գաղտնաբառ։"
+        });
+    }
+
+    next();
+}
+
+// ===============================
+// IMAGE UPLOAD
+// ===============================
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, UPLOADS_DIR);
+    },
+
+    filename: function (req, file, cb) {
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        const uniqueName =
+            `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`;
+
+        cb(null, uniqueName);
+    }
+});
+
+const upload = multer({
+    storage,
+
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+
+    fileFilter: function (req, file, cb) {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+        ];
+
+        if (!allowedTypes.includes(file.mimetype)) {
+            return cb(
+                new Error("Թույլատրվում են միայն JPG, PNG, WEBP և GIF նկարներ։")
+            );
+        }
+
+        cb(null, true);
+    }
+});
+
+// ===============================
+// IMAGE HELPERS
+// ===============================
+
+function deleteUploadedImage(imagePath) {
+    if (!imagePath || typeof imagePath !== "string") return;
+
+    const filename = path.basename(imagePath);
+    const fullPath = path.join(UPLOADS_DIR, filename);
+
+    if (fs.existsSync(fullPath)) {
+        fs.unlinkSync(fullPath);
+    }
+}
+
+// ===============================
+// PRICE CALCULATION
+// ===============================
+
+function calculateFinalPrice(price, discount, discountType) {
+    const originalPrice = Math.max(0, Number(price) || 0);
+    const discountValue = Math.max(0, Number(discount) || 0);
+
+    if (!discountValue || discountType === "none") {
+        return originalPrice;
+    }
+
+    let finalPrice = originalPrice;
+
+    if (discountType === "percent") {
+        const percent = Math.min(discountValue, 100);
+
+        finalPrice = originalPrice -
+            (originalPrice * percent / 100);
+
+    } else if (discountType === "fixed") {
+        finalPrice = originalPrice - discountValue;
+    }
+
+    return Math.max(0, Math.round(finalPrice));
+}
+
+// ===============================
+// TELEGRAM OWNER NOTIFICATION
+// ===============================
+
+async function sendTelegramMessage(message) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+
+    if (!token || !chatId) {
+        console.error("Telegram owner notification is not configured.");
+        return false;
+    }
 
     try {
-        result = await response.json();
-    } catch {
-        throw new Error(defaultMessage);
+        const response = await fetch(
+            `https://api.telegram.org/bot${token}/sendMessage`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: message,
+                    parse_mode: "HTML"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+            console.error("Telegram notification error:", result);
+            return false;
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error("Telegram notification error:", error);
+        return false;
+    }
+}
+
+// ===============================
+// CUSTOMER AUTO-REPLY
+// ===============================
+
+const AUTO_REPLY_TEXT = `Շնորհակալություն Magic Day-ի հետ կապ հաստատելու համար։ ✨
+
+Ձեր հաղորդագրությունը հաջողությամբ ստացվել է։
+
+Մեր մասնագետը շուտով կուսումնասիրի Ձեր հարցումը և կապ կհաստատի Ձեզ հետ։
+
+Սիրով՝ Magic Day թիմ 💛`;
+
+// Gmail auto-reply
+
+async function sendEmailAutoReply(email, firstName) {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
+        throw new Error("Gmail-ը դեռ կարգավորված չէ։");
     }
 
+    if (!email) {
+        throw new Error("Էլեկտրոնային հասցեն նշված չէ։");
+    }
+
+    const transporter = nodemailer.createTransport({
+        host: process.env.EMAIL_HOST || "smtp.gmail.com",
+        port: Number(process.env.EMAIL_PORT || 465),
+        secure: process.env.EMAIL_SECURE !== "false",
+
+        auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_APP_PASSWORD
+        }
+    });
+
+    await transporter.sendMail({
+        from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+        to: email,
+        subject: "Magic Day — Ձեր հաղորդագրությունը ստացվել է",
+
+        text: `Բարև${firstName ? " " + firstName : ""}։\n\n${AUTO_REPLY_TEXT}`
+    });
+}
+
+// WhatsApp auto-reply
+
+async function sendWhatsAppAutoReply(phone) {
+    const token = process.env.WHATSAPP_TOKEN;
+    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const version = process.env.WHATSAPP_API_VERSION;
+
+    if (!token || !phoneNumberId || !version) {
+        throw new Error("WhatsApp Business API-ն դեռ կարգավորված չէ։");
+    }
+
+    if (!phone) {
+        throw new Error("Հեռախոսահամարը նշված չէ։");
+    }
+
+    const cleanPhone = String(phone).replace(/\D/g, "");
+
+    const response = await fetch(
+        `https://graph.facebook.com/${version}/${phoneNumberId}/messages`,
+        {
+            method: "POST",
+
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to: cleanPhone,
+                type: "text",
+                text: {
+                    body: AUTO_REPLY_TEXT
+                }
+            })
+        }
+    );
+
+    const result = await response.json();
+
     if (!response.ok) {
-        throw new Error(result.message || defaultMessage);
+        console.error("WhatsApp API error:", result);
+        throw new Error("WhatsApp հաղորդագրությունը չուղարկվեց։");
     }
 
     return result;
 }
 
+// ===============================
+// CUSTOMER AUTO-REPLY ROUTER
+// ===============================
 
-// LOGIN
-if (loginForm) {
-    loginForm.addEventListener("submit", async event => {
-        event.preventDefault();
+async function sendCustomerAutoReply(item) {
+    try {
+        if (item.preferredChannel === "email") {
+            await sendEmailAutoReply(item.email, item.firstName);
 
-        adminPassword = passwordInput.value;
-
-        const button = loginForm.querySelector("button");
-
-        if (button) {
-            button.disabled = true;
-            button.textContent = "Ստուգվում է...";
+            return {
+                status: "sent",
+                message: "Ավտոմատ պատասխանը ուղարկվել է Gmail-ով։",
+                sentAt: new Date().toISOString()
+            };
         }
 
-        loginMessage.textContent = "";
+        if (item.preferredChannel === "whatsapp") {
+            await sendWhatsAppAutoReply(
+                item.whatsappPhone || item.phone
+            );
 
-        try {
-            const response = await adminFetch("/api/orders");
-
-            await getJson(response, "Մուտքը չհաջողվեց։");
-
-            loginPanel.style.display = "none";
-            dashboard.style.display = "block";
-
-            await Promise.all([
-                loadInvitations(),
-                loadOrders(),
-                loadMessages()
-            ]);
-
-        } catch (error) {
-            adminPassword = "";
-
-            loginMessage.textContent = error.message || "Մուտքը չհաջողվեց։";
-
-        } finally {
-            if (button) {
-                button.disabled = false;
-                button.textContent = "Մուտք գործել";
-            }
-        }
-    });
-}
-
-
-// LOGOUT
-const logoutButton = document.getElementById("logoutBtn");
-
-if (logoutButton) {
-    logoutButton.addEventListener("click", () => {
-        adminPassword = "";
-        invitations = [];
-        orders = [];
-        messages = [];
-        editingId = null;
-
-        dashboard.style.display = "none";
-        loginPanel.style.display = "block";
-
-        passwordInput.value = "";
-        loginMessage.textContent = "";
-
-        resetInvitationForm();
-    });
-}
-
-
-// IMAGE PREVIEW
-if (imageInput) {
-    imageInput.addEventListener("change", () => {
-        const file = imageInput.files[0];
-
-        if (!file) {
-            imagePreview.style.display = "none";
-            return;
+            return {
+                status: "sent",
+                message: "Ավտոմատ պատասխանը ուղարկվել է WhatsApp-ով։",
+                sentAt: new Date().toISOString()
+            };
         }
 
-        if (!file.type.startsWith("image/")) {
-            showFormMessage("Ընտրեք նկարային ֆայլ։", true);
-            imageInput.value = "";
-            imagePreview.style.display = "none";
-            return;
+        if (item.preferredChannel === "telegram") {
+            return {
+                status: "pending",
+                message: "Սպասում ենք, որ հաճախորդը միանա Telegram բոտին։"
+            };
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            showFormMessage("Նկարի չափը չպետք է գերազանցի 5 MB-ը։", true);
-            imageInput.value = "";
-            imagePreview.style.display = "none";
-            return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-            imagePreviewImg.src = reader.result;
-            imagePreview.style.display = "flex";
+        return {
+            status: "not_selected",
+            message: "Պատասխանի եղանակը նշված չէ։"
         };
 
-        reader.readAsDataURL(file);
-    });
-}
+    } catch (error) {
+        console.error("Customer auto-reply error:", error);
 
-
-// PRICE PREVIEW
-function calculateFinalPrice(item) {
-    const price = Math.max(0, Number(item.price) || 0);
-    const discount = Math.max(0, Number(item.discountValue) || 0);
-
-    if (item.discountType === "percent") {
-        return Math.max(0, Math.round(price - price * Math.min(discount, 100) / 100));
+        return {
+            status: "failed",
+            message: error.message
+        };
     }
-
-    if (item.discountType === "fixed") {
-        return Math.max(0, price - discount);
-    }
-
-    return price;
 }
 
-function updatePricePreview() {
-    const price = Number(document.getElementById("invPrice")?.value) || 0;
-    const type = document.getElementById("invDiscountType")?.value || "none";
-    const discount = Number(document.getElementById("invDiscountValue")?.value) || 0;
+// ===============================
+// INVITATIONS API
+// ===============================
 
-    const finalPrice = calculateFinalPrice({
-        price,
-        discountType: type,
-        discountValue: discount
+// Get all invitations
+
+app.get("/api/invitations", (req, res) => {
+    const invitations = readInvitations();
+
+    const result = invitations.map(item => {
+        const discountValue = Number(
+            item.discountValue ?? item.discount ?? 0
+        );
+
+        const discountType = item.discountType || "none";
+
+        return {
+            ...item,
+
+            name: item.name || item.title || "",
+            title: item.title || item.name || "",
+
+            projectUrl: item.projectUrl || item.previewLink || "",
+            previewLink: item.previewLink || item.projectUrl || "",
+
+            discount: discountValue,
+            discountValue,
+
+            finalPrice: calculateFinalPrice(
+                item.price,
+                discountValue,
+                discountType
+            )
+        };
     });
 
-    document.getElementById("previewOriginalPrice").textContent = formatPrice(price);
-    document.getElementById("previewFinalPrice").textContent = formatPrice(finalPrice);
-}
-
-["invPrice", "invDiscountType", "invDiscountValue"].forEach(id => {
-    document.getElementById(id)?.addEventListener("input", updatePricePreview);
-    document.getElementById(id)?.addEventListener("change", updatePricePreview);
+    res.json(result);
 });
 
+// Add invitation
 
-// FORM MESSAGE
-function showFormMessage(message, isError = false) {
-    if (!formMessage) return;
-
-    formMessage.textContent = message;
-    formMessage.style.color = isError ? "#A34B42" : "#557A5B";
-}
-
-
-// RESET INVITATION FORM
-function resetInvitationForm() {
-    invitationForm.reset();
-    editingId = null;
-
-    document.getElementById("invFormTitle").textContent = "Ավելացնել հրավիրատոմս";
-    saveButton.textContent = "Պահպանել";
-    cancelEditButton.style.display = "none";
-
-    imagePreview.style.display = "none";
-    imagePreviewImg.src = "";
-
-    showFormMessage("");
-    updatePricePreview();
-}
-
-
-// EDIT INVITATION
-function editInvitation(item) {
-    editingId = item.id;
-
-    document.getElementById("invName").value = item.name || "";
-    document.getElementById("invCategory").value = item.category || "other";
-    document.getElementById("invProjectUrl").value = item.projectUrl || "";
-    document.getElementById("invDescription").value = item.description || "";
-
-    const characteristics = Array.isArray(item.characteristics)
-        ? item.characteristics.join("\n")
-        : "";
-
-    document.getElementById("invCharacteristics").value = characteristics;
-    document.getElementById("invPrice").value = item.price || 0;
-    document.getElementById("invDiscountType").value = item.discountType || "none";
-    document.getElementById("invDiscountValue").value = item.discountValue || 0;
-
-    imageInput.value = "";
-
-    if (item.image) {
-        imagePreviewImg.src = item.image;
-        imagePreview.style.display = "flex";
-    } else {
-        imagePreviewImg.src = "";
-        imagePreview.style.display = "none";
-    }
-
-    document.getElementById("invFormTitle").textContent = "Խմբագրել հրավիրատոմսը";
-    saveButton.textContent = "Պահպանել փոփոխությունները";
-    cancelEditButton.style.display = "inline-flex";
-
-    showFormMessage("Խմբագրման ռեժիմ։");
-    updatePricePreview();
-
-    invitationForm.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-}
-
-
-// SAVE INVITATION
-if (invitationForm) {
-    invitationForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const name = document.getElementById("invName").value.trim();
-        const projectUrl = document.getElementById("invProjectUrl").value.trim();
-
-        if (!name || !projectUrl) {
-            showFormMessage("Լրացրեք անունը և նախագծի հղումը։", true);
-            return;
-        }
-
+app.post(
+    "/api/invitations",
+    requireAdmin,
+    upload.single("cover"),
+    (req, res) => {
         try {
-            const parsedUrl = new URL(projectUrl);
+            const invitations = readInvitations();
 
-            if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-                throw new Error();
-            }
-        } catch {
-            showFormMessage("Մուտքագրեք ճիշտ http կամ https հղում։", true);
-            return;
-        }
+            const price = Number(req.body.price) || 0;
 
-        const formData = new FormData();
+            const discountType = req.body.discountType || "none";
 
-        formData.append("name", name);
-        formData.append("category", document.getElementById("invCategory").value);
-        formData.append("projectUrl", projectUrl);
-        formData.append("description", document.getElementById("invDescription").value);
-        formData.append("characteristics", document.getElementById("invCharacteristics").value);
-        formData.append("price", document.getElementById("invPrice").value || "0");
-        formData.append("discountType", document.getElementById("invDiscountType").value);
-        formData.append("discountValue", document.getElementById("invDiscountValue").value || "0");
+            const discountValue = discountType === "none"
+                ? 0
+                : Math.max(0, Number(req.body.discountValue) || 0);
 
-        if (imageInput.files[0]) {
-            formData.append("cover", imageInput.files[0]);
-        }
+            const invitation = {
+                id: Date.now().toString(),
 
-        const isEditing = Boolean(editingId);
+                name: req.body.name || "",
+                title: req.body.name || "",
 
-        const endpoint = isEditing
-            ? `/api/invitations/${encodeURIComponent(editingId)}`
-            : "/api/invitations";
+                category: req.body.category || "",
 
-        const method = isEditing ? "PUT" : "POST";
+                projectUrl: req.body.projectUrl || "",
+                previewLink: req.body.projectUrl || "",
 
-        saveButton.disabled = true;
-        saveButton.textContent = "Պահպանվում է...";
+                description: req.body.description || "",
 
-        try {
-            const response = await adminFetch(endpoint, {
-                method,
-                body: formData
+                characteristics: req.body.characteristics
+                    ? req.body.characteristics
+                        .split("\n")
+                        .map(item => item.trim())
+                        .filter(Boolean)
+                    : [],
+
+                price,
+
+                discount: discountValue,
+                discountValue,
+                discountType,
+
+                finalPrice: calculateFinalPrice(
+                    price,
+                    discountValue,
+                    discountType
+                ),
+
+                image: req.file
+                    ? `/uploads/${req.file.filename}`
+                    : "",
+
+                createdAt: new Date().toISOString()
+            };
+
+            invitations.unshift(invitation);
+            saveInvitations(invitations);
+
+            res.status(201).json({
+                success: true,
+                invitation
             });
 
-            await getJson(response, "Չհաջողվեց պահպանել հրավիրատոմսը։");
+        } catch (error) {
+            console.error("Add invitation error:", error);
 
-            resetInvitationForm();
+            res.status(500).json({
+                success: false,
+                message: "Չհաջողվեց ավելացնել հրավիրատոմսը։"
+            });
+        }
+    }
+);
 
-            showFormMessage(
-                isEditing
-                    ? "Փոփոխությունները հաջողությամբ պահպանվեցին։"
-                    : "Նոր հրավիրատոմսը հաջողությամբ ավելացվեց։"
+// Update invitation
+
+app.put(
+    "/api/invitations/:id",
+    requireAdmin,
+    upload.single("cover"),
+    (req, res) => {
+        try {
+            const invitations = readInvitations();
+
+            const index = invitations.findIndex(
+                item => String(item.id) === String(req.params.id)
             );
 
-            await loadInvitations();
+            if (index === -1) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Հրավիրատոմսը չի գտնվել։"
+                });
+            }
+
+            const oldInvitation = invitations[index];
+
+            const price = req.body.price !== undefined
+                ? Math.max(0, Number(req.body.price) || 0)
+                : Number(oldInvitation.price) || 0;
+
+            const discountType = req.body.discountType !== undefined
+                ? req.body.discountType
+                : oldInvitation.discountType || "none";
+
+            const oldDiscountValue = Number(
+                oldInvitation.discountValue ?? oldInvitation.discount ?? 0
+            );
+
+            const discountValue = discountType === "none"
+                ? 0
+                : req.body.discountValue !== undefined
+                    ? Math.max(0, Number(req.body.discountValue) || 0)
+                    : oldDiscountValue;
+
+            const projectUrl = req.body.projectUrl !== undefined
+                ? req.body.projectUrl
+                : oldInvitation.projectUrl || oldInvitation.previewLink || "";
+
+            const name = req.body.name !== undefined
+                ? req.body.name
+                : oldInvitation.name || oldInvitation.title || "";
+
+            const updatedInvitation = {
+                ...oldInvitation,
+
+                name,
+                title: name,
+
+                category: req.body.category ?? oldInvitation.category ?? "",
+
+                projectUrl,
+                previewLink: projectUrl,
+
+                description: req.body.description ?? oldInvitation.description ?? "",
+
+                characteristics: req.body.characteristics !== undefined
+                    ? req.body.characteristics
+                        .split("\n")
+                        .map(item => item.trim())
+                        .filter(Boolean)
+                    : oldInvitation.characteristics || [],
+
+                price,
+
+                discount: discountValue,
+                discountValue,
+                discountType,
+
+                finalPrice: calculateFinalPrice(
+                    price,
+                    discountValue,
+                    discountType
+                ),
+
+                image: req.file
+                    ? `/uploads/${req.file.filename}`
+                    : oldInvitation.image || "",
+
+                updatedAt: new Date().toISOString()
+            };
+
+            if (req.file && oldInvitation.image) {
+                deleteUploadedImage(oldInvitation.image);
+            }
+
+            invitations[index] = updatedInvitation;
+            saveInvitations(invitations);
+
+            res.json({
+                success: true,
+                invitation: updatedInvitation
+            });
 
         } catch (error) {
-            showFormMessage(error.message || "Սերվերի սխալ։", true);
+            console.error("Update invitation error:", error);
 
-        } finally {
-            saveButton.disabled = false;
-
-            if (!editingId) {
-                saveButton.textContent = "Պահպանել";
-            } else {
-                saveButton.textContent = "Պահպանել փոփոխությունները";
-            }
+            res.status(500).json({
+                success: false,
+                message: "Չհաջողվեց թարմացնել հրավիրատոմսը։"
+            });
         }
-    });
-}
+    }
+);
 
+// Delete invitation
 
-// CANCEL EDIT
-cancelEditButton.addEventListener("click", resetInvitationForm);
-
-
-// LOAD INVITATIONS
-async function loadInvitations() {
-    invitationList.textContent = "Բեռնվում են հրավիրատոմսերը...";
-
+app.delete("/api/invitations/:id", requireAdmin, (req, res) => {
     try {
-        const response = await adminFetch("/api/invitations");
-        invitations = await getJson(response, "Չհաջողվեց բեռնել հրավիրատոմսերը։");
+        const invitations = readInvitations();
 
-        if (!Array.isArray(invitations)) {
-            throw new Error("Հրավիրատոմսերի տվյալները սխալ են։");
+        const invitation = invitations.find(
+            item => String(item.id) === String(req.params.id)
+        );
+
+        if (!invitation) {
+            return res.status(404).json({
+                success: false,
+                message: "Հրավիրատոմսը չի գտնվել։"
+            });
         }
 
-        renderInvitations();
+        if (invitation.image) {
+            deleteUploadedImage(invitation.image);
+        }
+
+        const updated = invitations.filter(
+            item => String(item.id) !== String(req.params.id)
+        );
+
+        saveInvitations(updated);
+
+        res.json({
+            success: true,
+            message: "Հրավիրատոմսը հեռացվեց։"
+        });
 
     } catch (error) {
-        invitationList.textContent = error.message;
+        console.error("Delete invitation error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Չհաջողվեց հեռացնել հրավիրատոմսը։"
+        });
     }
-}
+});
 
+// ===============================
+// ORDERS API
+// ===============================
 
-// CATEGORY NAME
-function getCategoryName(category) {
-    const names = {
-        wedding: "Հարսանիք",
-        baptism: "Մկրտություն",
-        engagement: "Նշանադրություն",
-        birthday: "Ծնունդ",
-        commercial: "Գործնական",
-        other: "Այլ"
-    };
+// Create order
 
-    return names[category] || "Այլ";
-}
+app.post("/api/orders", async (req, res) => {
+    try {
+        const orderData = req.body || {};
 
+        const customerName = String(
+            orderData.name ||
+            [orderData.firstName, orderData.lastName]
+                .filter(Boolean)
+                .join(" ") ||
+            orderData.customerName ||
+            ""
+        ).trim();
 
-// RENDER INVITATIONS
-function renderInvitations() {
-    invitationList.replaceChildren();
+        const phone = String(
+            orderData.phone || orderData.customerPhone || ""
+        ).trim();
 
-    if (!invitations.length) {
-        invitationList.appendChild(
-            createElement("p", "admin-empty", "Դեռ հրավիրատոմսեր չկան։")
-        );
-        return;
-    }
+        const email = String(
+            orderData.email || orderData.customerEmail || ""
+        ).trim();
 
-    invitations.forEach(item => {
-        const card = createElement("div", "admin-item-card");
+        const customerMessage = String(
+            orderData.message || orderData.customerMessage || ""
+        ).trim();
 
-        const image = document.createElement("img");
-        image.src = item.image || "MagicDay.png";
-        image.alt = item.name || "Հրավիրատոմս";
+        const invitationName = String(
+            orderData.invitation ||
+            orderData.invitationName ||
+            orderData.invitationTitle ||
+            orderData.title ||
+            ""
+        ).trim();
 
-        image.onerror = () => {
-            image.src = "MagicDay.png";
+        const totalPrice =
+            orderData.totalPrice ??
+            orderData.finalPrice ??
+            orderData.price ??
+            orderData.basePrice ??
+            0;
+
+        const order = {
+            ...orderData,
+
+            name: customerName,
+            phone,
+            email,
+            message: customerMessage,
+
+            invitation: invitationName,
+            totalPrice: Number(totalPrice) || 0,
+
+            id: Date.now().toString(),
+            status: "Նոր",
+            createdAt: new Date().toISOString()
         };
 
-        const info = createElement("div", "admin-item-info");
-
-        info.appendChild(createElement("h3", "", item.name || "Անվերնագիր"));
-        info.appendChild(createElement("p", "", getCategoryName(item.category)));
-        info.appendChild(
-            createElement("p", "", `Գին՝ ${formatPrice(item.finalPrice ?? calculateFinalPrice(item))}`)
-        );
-
-        const actions = createElement("div", "admin-item-actions");
-
-        const editButton = createElement("button", "btn btn-outline", "Խմբագրել");
-        editButton.type = "button";
-        editButton.addEventListener("click", () => editInvitation(item));
-
-        const deleteButton = createElement("button", "btn btn-danger", "Ջնջել");
-        deleteButton.type = "button";
-        deleteButton.addEventListener("click", () => deleteInvitation(item.id));
-
-        actions.append(editButton, deleteButton);
-        info.appendChild(actions);
-
-        card.append(image, info);
-        invitationList.appendChild(card);
-    });
-}
-
-
-// DELETE INVITATION
-async function deleteInvitation(id) {
-    if (!confirm("Վստա՞հ եք, որ ցանկանում եք ջնջել այս հրավիրատոմսը։")) {
-        return;
-    }
-
-    try {
-        const response = await adminFetch(
-            `/api/invitations/${encodeURIComponent(id)}`,
-            { method: "DELETE" }
-        );
-
-        await getJson(response, "Չհաջողվեց ջնջել հրավիրատոմսը։");
-
-        if (String(editingId) === String(id)) {
-            resetInvitationForm();
-        }
-
-        await loadInvitations();
-
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-
-// LOAD ORDERS
-async function loadOrders() {
-    ordersList.textContent = "Բեռնվում են պատվերները...";
-
-    try {
-        const response = await adminFetch("/api/orders");
-        orders = await getJson(response, "Չհաջողվեց բեռնել պատվերները։");
-
-        if (!Array.isArray(orders)) {
-            throw new Error("Պատվերների տվյալները սխալ են։");
-        }
-
-        renderOrders();
-
-    } catch (error) {
-        ordersList.textContent = error.message;
-    }
-}
-
-
-// RENDER ORDERS
-function renderOrders() {
-    ordersList.replaceChildren();
-
-    if (!orders.length) {
-        ordersList.appendChild(
-            createElement("p", "admin-empty", "Դեռ պատվերներ չկան։")
-        );
-        return;
-    }
-
-    orders.forEach(order => {
-        const card = createElement("div", "admin-order-card");
-
-        const heading = createElement("div", "admin-order-heading");
-
-        heading.appendChild(
-            createElement("h3", "", order.name || "Անանուն հաճախորդ")
-        );
-
-        heading.appendChild(
-            createElement("span", "admin-order-date", formatDate(order.createdAt))
-        );
-
-        const details = createElement("div", "admin-order-details");
-
-        details.appendChild(createElement("p", "", `Հեռախոս՝ ${order.phone || "—"}`));
-        details.appendChild(createElement("p", "", `Էլ․ փոստ՝ ${order.email || "—"}`));
-        details.appendChild(createElement("p", "", `Հրավիրատոմս՝ ${order.invitation || "—"}`));
-
-        if (Array.isArray(order.extraOptions) && order.extraOptions.length) {
-            const extras = order.extraOptions
-                .map(extra => `${extra.name} (${formatPrice(extra.price)})`)
-                .join(", ");
-
-            details.appendChild(
-                createElement("p", "", `Հավելումներ՝ ${extras}`)
-            );
-        }
-
-        details.appendChild(
-            createElement("p", "", `Հիմնական գին՝ ${formatPrice(order.basePrice)}`)
-        );
-
-        details.appendChild(
-            createElement("p", "", `Հավելումների գին՝ ${formatPrice(order.extraPrice)}`)
-        );
-
-        details.appendChild(
-            createElement("p", "admin-order-total", `Ընդհանուր՝ ${formatPrice(order.totalPrice)}`)
-        );
-
-        if (order.message) {
-            details.appendChild(
-                createElement("p", "", `Նշումներ՝ ${order.message}`)
-            );
-        }
-
-        const deleteButton = createElement(
-            "button",
-            "admin-danger-button",
-            "Ջնջել պատվերը"
-        );
-
-        deleteButton.type = "button";
-        deleteButton.addEventListener("click", () => deleteOrder(order.id));
-
-        card.append(heading, details, deleteButton);
-        ordersList.appendChild(card);
-    });
-}
-
-
-// DELETE ORDER
-async function deleteOrder(id) {
-    if (!confirm("Ջնջե՞լ այս պատվերը։")) return;
-
-    try {
-        const response = await adminFetch(
-            `/api/orders/${encodeURIComponent(id)}`,
-            { method: "DELETE" }
-        );
-
-        await getJson(response, "Չհաջողվեց ջնջել պատվերը։");
-
-        await loadOrders();
-
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-
-// LOAD MESSAGES
-async function loadMessages() {
-    messagesList.textContent = "Բեռնվում են հաղորդագրությունները...";
-
-    try {
-        const response = await adminFetch("/api/messages");
-        messages = await getJson(response, "Չհաջողվեց բեռնել հաղորդագրությունները։");
-
-        if (!Array.isArray(messages)) {
-            throw new Error("Հաղորդագրությունների տվյալները սխալ են։");
-        }
-
-        renderMessages();
-
-    } catch (error) {
-        messagesList.textContent = error.message;
-    }
-}
-
-
-// RENDER MESSAGES
-function renderMessages() {
-    messagesList.replaceChildren();
-
-    if (!messages.length) {
-        messagesList.appendChild(
-            createElement("p", "admin-empty", "Դեռ հաղորդագրություններ չկան։")
-        );
-        return;
-    }
-
-    messages.forEach(item => {
-        const card = createElement("div", "admin-order-card");
-
-        const heading = createElement("div", "admin-order-heading");
-
-        const fullName = `${item.firstName || ""} ${item.lastName || ""}`.trim();
-
-        heading.appendChild(
-            createElement("h3", "", fullName || "Անանուն հաճախորդ")
-        );
-
-        heading.appendChild(
-            createElement("span", "admin-order-date", formatDate(item.createdAt))
-        );
-
-        const details = createElement("div", "admin-order-details");
-
-        details.appendChild(
-            createElement("p", "", `Հեռախոս՝ ${item.phone || "—"}`)
-        );
-
-        details.appendChild(
-            createElement("p", "", `Էլ․ փոստ՝ ${item.email || "—"}`)
-        );
-
-        details.appendChild(
-            createElement("p", "", `Միջոցառում՝ ${item.eventType || "—"}`)
-        );
-
-        details.appendChild(
-            createElement("p", "", `Հաղորդագրություն՝ ${item.message || "—"}`)
-        );
-
-        const deleteButton = createElement(
-            "button",
-            "admin-danger-button",
-            "Ջնջել հաղորդագրությունը"
-        );
-
-        deleteButton.type = "button";
-        deleteButton.addEventListener("click", () => deleteMessage(item.id));
-
-        card.append(heading, details, deleteButton);
-        messagesList.appendChild(card);
-    });
-}
-
-
-// DELETE MESSAGE
-async function deleteMessage(id) {
-    if (!confirm("Վստա՞հ եք, որ ցանկանում եք ջնջել հաղորդագրությունը։")) {
-        return;
-    }
-
-    try {
-        const response = await adminFetch(
-            `/api/messages/${encodeURIComponent(id)}`,
-            { method: "DELETE" }
-        );
-
-        await getJson(response, "Չհաջողվեց ջնջել հաղորդագրությունը։");
-
-        await loadMessages();
-
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-
-// TAB SWITCHING
-document.querySelectorAll(".admin-tab[data-tab]").forEach(tab => {
-    tab.addEventListener("click", async () => {
-        const target = tab.dataset.tab;
-
-        document.querySelectorAll(".admin-tab").forEach(item => {
-            item.classList.toggle("active", item === tab);
+        const orders = readOrders();
+
+        orders.unshift(order);
+        saveOrders(orders);
+
+        const formattedPrice =
+            new Intl.NumberFormat("hy-AM").format(order.totalPrice) + " ֏";
+
+        const telegramMessage =
+            `🛍️ <b>Նոր պատվեր — Magic Day</b>\n\n` +
+            `👤 Անուն՝ ${escapeHTML(customerName || "Նշված չէ")}\n` +
+            `📞 Հեռախոս՝ ${escapeHTML(phone || "Նշված չէ")}\n` +
+            `📧 Email՝ ${escapeHTML(email || "Նշված չէ")}\n` +
+            `💌 Հրավիրատոմս՝ ${escapeHTML(invitationName || "Նշված չէ")}\n` +
+            `💰 Գին՝ ${escapeHTML(formattedPrice)}` +
+            (customerMessage
+                ? `\n\n📝 <b>Հաճախորդի հաղորդագրությունը</b>\n${escapeHTML(customerMessage)}`
+                : "");
+
+        await sendTelegramMessage(telegramMessage);
+
+        res.status(201).json({
+            success: true,
+            message: "Պատվերը հաջողությամբ ուղարկվեց։",
+            order
         });
 
-        document.querySelectorAll(".admin-panel").forEach(panel => {
-            panel.classList.toggle(
-                "active",
-                panel.id === `${target}Panel`
-            );
+    } catch (error) {
+        console.error("Create order error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Պատվերը ուղարկել չհաջողվեց։"
+        });
+    }
+});
+
+// Get orders
+
+app.get("/api/orders", requireAdmin, (req, res) => {
+    res.json(readOrders());
+});
+
+// Delete order
+
+app.delete("/api/orders/:id", requireAdmin, (req, res) => {
+    try {
+        const orders = readOrders();
+
+        const updated = orders.filter(
+            item => String(item.id) !== String(req.params.id)
+        );
+
+        if (updated.length === orders.length) {
+            return res.status(404).json({
+                success: false,
+                message: "Պատվերը չի գտնվել։"
+            });
+        }
+
+        saveOrders(updated);
+
+        res.json({
+            success: true,
+            message: "Պատվերը հեռացվեց։"
         });
 
-        if (target === "orders") {
-            await loadOrders();
+    } catch (error) {
+        console.error("Delete order error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Չհաջողվեց հեռացնել պատվերը։"
+        });
+    }
+});
+
+// ===============================
+// CONTACT MESSAGES API
+// ===============================
+
+// Create contact message
+
+app.post("/api/messages", async (req, res) => {
+    try {
+        const {
+            firstName,
+            lastName,
+            phone,
+            email,
+            eventType,
+            message,
+            responseMethod
+        } = req.body;
+
+        if (!firstName || !phone || !message) {
+            return res.status(400).json({
+                success: false,
+                message: "Լրացրու անունը, հեռախոսահամարը և հաղորդագրությունը։"
+            });
         }
 
-        if (target === "messages") {
-            await loadMessages();
+        const allowedMethods = [
+            "WhatsApp",
+            "Telegram",
+            "Հեռախոսազանգ",
+            "Էլեկտրոնային փոստ",
+            "Ցանկացած հարմար եղանակ"
+        ];
+
+        if (!allowedMethods.includes(responseMethod)) {
+            return res.status(400).json({
+                success: false,
+                message: "Ընտրիր պատասխանի ստացման եղանակը։"
+            });
         }
+
+        if (responseMethod === "Էլեկտրոնային փոստ" && !email) {
+            return res.status(400).json({
+                success: false,
+                message: "Էլեկտրոնային փոստով պատասխան ստանալու համար նշիր հասցեն։"
+            });
+        }
+
+        const contactMessage = {
+            id: Date.now().toString(),
+
+            firstName: String(firstName).trim(),
+            lastName: String(lastName || "").trim(),
+            phone: String(phone).trim(),
+            email: String(email || "").trim(),
+
+            eventType: eventType || "",
+            message: String(message).trim(),
+
+            responseMethod,
+
+            status: "Նոր",
+
+            createdAt: new Date().toISOString()
+        };
+
+        const messages = readMessages();
+
+        messages.unshift(contactMessage);
+        saveMessages(messages);
+
+        const customerName = [
+            contactMessage.firstName,
+            contactMessage.lastName
+        ].filter(Boolean).join(" ");
+
+        await sendTelegramMessage(
+            `📩 <b>Նոր հաղորդագրություն — Magic Day</b>\n\n` +
+            `👤 Անուն՝ ${escapeHTML(customerName)}\n` +
+            `📞 Հեռախոս՝ ${escapeHTML(contactMessage.phone)}\n` +
+            `📧 Email՝ ${escapeHTML(contactMessage.email || "Նշված չէ")}\n` +
+            `🎉 Միջոցառում՝ ${escapeHTML(contactMessage.eventType || "Նշված չէ")}\n` +
+            `💬 Պատասխանի եղանակ՝ ${escapeHTML(responseMethod)}\n\n` +
+            `📝 Հաղորդագրություն՝ ${escapeHTML(contactMessage.message)}`
+        );
+
+        res.status(201).json({
+            success: true,
+            message: "Հաղորդագրությունը հաջողությամբ ուղարկվեց։"
+        });
+
+    } catch (error) {
+        console.error("Contact message error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Հաղորդագրությունը ուղարկել չհաջողվեց։"
+        });
+    }
+});
+
+// ===============================
+// ADMIN MESSAGES API
+// ===============================
+
+// Get messages
+
+app.get("/api/messages", requireAdmin, (req, res) => {
+    res.json(readMessages());
+});
+
+// Delete message
+
+app.delete("/api/messages/:id", requireAdmin, (req, res) => {
+    try {
+        const messages = readMessages();
+
+        const updated = messages.filter(
+            item => String(item.id) !== String(req.params.id)
+        );
+
+        if (updated.length === messages.length) {
+            return res.status(404).json({
+                success: false,
+                message: "Հաղորդագրությունը չի գտնվել։"
+            });
+        }
+
+        saveMessages(updated);
+
+        res.json({
+            success: true,
+            message: "Հաղորդագրությունը հեռացվեց։"
+        });
+
+    } catch (error) {
+        console.error("Delete message error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Չհաջողվեց հեռացնել հաղորդագրությունը։"
+        });
+    }
+});
+
+// ===============================
+// TELEGRAM CUSTOMER CONNECTION
+// ===============================
+
+// Telegram webhook
+
+app.post("/api/telegram/webhook", async (req, res) => {
+    try {
+        const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+
+        if (
+            secret &&
+            req.headers["x-telegram-bot-api-secret-token"] !== secret
+        ) {
+            return res.sendStatus(403);
+        }
+
+        const update = req.body;
+        const telegramMessage = update.message;
+
+        if (!telegramMessage || !telegramMessage.text) {
+            return res.sendStatus(200);
+        }
+
+        const text = telegramMessage.text.trim();
+        const chatId = telegramMessage.chat.id;
+
+        if (!text.startsWith("/start")) {
+            return res.sendStatus(200);
+        }
+
+        const parts = text.split(/\s+/);
+        const token = parts[1];
+
+        if (!token) {
+            await sendTelegramMessageToChat(
+                chatId,
+                "Բարի գալուստ Magic Day։ ✨\n\nԿայքում ընտրեք Telegram-ը՝ որպես կապի նախընտրելի եղանակ, և լրացրեք մեր կապի ձևը։"
+            );
+
+            return res.sendStatus(200);
+        }
+
+        const messages = readMessages();
+
+        const contact = messages.find(item =>
+            item.telegramConnectToken === token &&
+            item.preferredChannel === "telegram"
+        );
+
+        if (!contact) {
+            await sendTelegramMessageToChat(
+                chatId,
+                "Այս հղումը վավեր չէ կամ արդեն օգտագործվել է։ Խնդրում ենք նորից լրացնել Magic Day-ի կապի ձևը։"
+            );
+
+            return res.sendStatus(200);
+        }
+
+        if (
+            !contact.telegramTokenExpiresAt ||
+            Date.now() > contact.telegramTokenExpiresAt
+        ) {
+            await sendTelegramMessageToChat(
+                chatId,
+                "Հղման վավերականության ժամկետն ավարտվել է։ Խնդրում ենք նորից լրացնել կապի ձևը։"
+            );
+
+            return res.sendStatus(200);
+        }
+
+        contact.telegramChatId = String(chatId);
+        contact.telegramConnectToken = "";
+        contact.telegramTokenExpiresAt = null;
+
+        contact.autoReply = {
+            status: "sent",
+            message: "Ավտոմատ պատասխանը ուղարկվել է Telegram-ով։",
+            sentAt: new Date().toISOString()
+        };
+
+        saveMessages(messages);
+
+        await sendTelegramMessageToChat(
+            chatId,
+            AUTO_REPLY_TEXT
+        );
+
+        return res.sendStatus(200);
+
+    } catch (error) {
+        console.error("Telegram webhook error:", error);
+        return res.sendStatus(200);
+    }
+});
+
+// Send message directly to Telegram chat
+
+async function sendTelegramMessageToChat(chatId, message) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+
+    if (!token) {
+        throw new Error("TELEGRAM_BOT_TOKEN-ը կարգավորված չէ։");
+    }
+
+    const response = await fetch(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: message
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+        console.error("Telegram customer reply error:", result);
+        throw new Error("Telegram հաղորդագրությունը չուղարկվեց։");
+    }
+
+    return result;
+}
+
+// ===============================
+// ERROR HANDLER
+// ===============================
+
+app.use((error, req, res, next) => {
+    console.error("Server error:", error);
+
+    if (error instanceof multer.MulterError) {
+        return res.status(400).json({
+            success: false,
+            message: error.code === "LIMIT_FILE_SIZE"
+                ? "Նկարի չափը չի կարող գերազանցել 5MB-ը։"
+                : error.message
+        });
+    }
+
+    res.status(500).json({
+        success: false,
+        message: error.message || "Սերվերի սխալ։"
     });
 });
 
+// ===============================
+// START SERVER
+// ===============================
 
-// REFRESH BUTTONS
-document.getElementById("refreshOrdersBtn")
-    ?.addEventListener("click", loadOrders);
-
-document.getElementById("refreshMessagesBtn")
-    ?.addEventListener("click", loadMessages);
-
-
-// INITIAL PRICE
-updatePricePreview();
+app.listen(PORT, () => {
+    console.log(`Magic Day server is running on port ${PORT}`);
+});
