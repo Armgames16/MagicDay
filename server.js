@@ -51,9 +51,7 @@ app.use(express.static(PUBLIC_DIR));
 function readFile(filePath) {
     try {
         const data = fs.readFileSync(filePath, "utf8");
-        const parsed = JSON.parse(data || "[]");
-
-        return Array.isArray(parsed) ? parsed : [];
+        return JSON.parse(data || "[]");
     } catch (error) {
         console.error(`File read error (${path.basename(filePath)}):`, error);
         return [];
@@ -61,11 +59,7 @@ function readFile(filePath) {
 }
 
 function saveFile(filePath, data) {
-    fs.writeFileSync(
-        filePath,
-        JSON.stringify(data, null, 2),
-        "utf8"
-    );
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
 }
 
 function readOrders() {
@@ -140,9 +134,7 @@ const storage = multer.diskStorage({
 
     filename: function (req, file, cb) {
         const extension = path.extname(file.originalname).toLowerCase();
-
-        const uniqueName =
-            `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`;
+        const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`;
 
         cb(null, uniqueName);
     }
@@ -164,9 +156,7 @@ const upload = multer({
         ];
 
         if (!allowedTypes.includes(file.mimetype)) {
-            return cb(
-                new Error("Թույլատրվում են միայն JPG, PNG, WEBP և GIF նկարներ։")
-            );
+            return cb(new Error("Թույլատրվում են միայն JPG, PNG, WEBP և GIF նկարներ։"));
         }
 
         cb(null, true);
@@ -193,22 +183,18 @@ function deleteUploadedImage(imagePath) {
 // ===============================
 
 function calculateFinalPrice(price, discount, discountType) {
-    const originalPrice = Math.max(0, Number(price) || 0);
-    const discountValue = Math.max(0, Number(discount) || 0);
+    const originalPrice = Number(price) || 0;
+    const discountValue = Number(discount) || 0;
 
-    if (!discountValue || discountType === "none") {
+    if (!discountValue || discountValue <= 0) {
         return originalPrice;
     }
 
     let finalPrice = originalPrice;
 
     if (discountType === "percent") {
-        const percent = Math.min(discountValue, 100);
-
-        finalPrice = originalPrice -
-            (originalPrice * percent / 100);
-
-    } else if (discountType === "fixed") {
+        finalPrice = originalPrice - (originalPrice * discountValue / 100);
+    } else {
         finalPrice = originalPrice - discountValue;
     }
 
@@ -233,11 +219,9 @@ async function sendTelegramMessage(message) {
             `https://api.telegram.org/bot${token}/sendMessage`,
             {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     chat_id: chatId,
                     text: message,
@@ -370,9 +354,7 @@ async function sendCustomerAutoReply(item) {
         }
 
         if (item.preferredChannel === "whatsapp") {
-            await sendWhatsAppAutoReply(
-                item.whatsappPhone || item.phone
-            );
+            await sendWhatsAppAutoReply(item.whatsappPhone || item.phone);
 
             return {
                 status: "sent",
@@ -412,32 +394,14 @@ async function sendCustomerAutoReply(item) {
 app.get("/api/invitations", (req, res) => {
     const invitations = readInvitations();
 
-    const result = invitations.map(item => {
-        const discountValue = Number(
-            item.discountValue ?? item.discount ?? 0
-        );
-
-        const discountType = item.discountType || "none";
-
-        return {
-            ...item,
-
-            name: item.name || item.title || "",
-            title: item.title || item.name || "",
-
-            projectUrl: item.projectUrl || item.previewLink || "",
-            previewLink: item.previewLink || item.projectUrl || "",
-
-            discount: discountValue,
-            discountValue,
-
-            finalPrice: calculateFinalPrice(
-                item.price,
-                discountValue,
-                discountType
-            )
-        };
-    });
+    const result = invitations.map(item => ({
+        ...item,
+        finalPrice: calculateFinalPrice(
+            item.price,
+            item.discount,
+            item.discountType
+        )
+    }));
 
     res.json(result);
 });
@@ -447,50 +411,22 @@ app.get("/api/invitations", (req, res) => {
 app.post(
     "/api/invitations",
     requireAdmin,
-    upload.single("cover"),
+    upload.single("image"),
     (req, res) => {
         try {
             const invitations = readInvitations();
 
-            const price = Number(req.body.price) || 0;
-
-            const discountType = req.body.discountType || "none";
-
-            const discountValue = discountType === "none"
-                ? 0
-                : Math.max(0, Number(req.body.discountValue) || 0);
-
             const invitation = {
                 id: Date.now().toString(),
 
-                name: req.body.name || "",
-                title: req.body.name || "",
-
-                category: req.body.category || "",
-
-                projectUrl: req.body.projectUrl || "",
-                previewLink: req.body.projectUrl || "",
+                title: req.body.title || "",
+                price: Number(req.body.price) || 0,
+                discount: Number(req.body.discount) || 0,
+                discountType: req.body.discountType || "percent",
 
                 description: req.body.description || "",
-
-                characteristics: req.body.characteristics
-                    ? req.body.characteristics
-                        .split("\n")
-                        .map(item => item.trim())
-                        .filter(Boolean)
-                    : [],
-
-                price,
-
-                discount: discountValue,
-                discountValue,
-                discountType,
-
-                finalPrice: calculateFinalPrice(
-                    price,
-                    discountValue,
-                    discountType
-                ),
+                category: req.body.category || "",
+                previewLink: req.body.previewLink || "",
 
                 image: req.file
                     ? `/uploads/${req.file.filename}`
@@ -498,6 +434,12 @@ app.post(
 
                 createdAt: new Date().toISOString()
             };
+
+            invitation.finalPrice = calculateFinalPrice(
+                invitation.price,
+                invitation.discount,
+                invitation.discountType
+            );
 
             invitations.unshift(invitation);
             saveInvitations(invitations);
@@ -523,7 +465,7 @@ app.post(
 app.put(
     "/api/invitations/:id",
     requireAdmin,
-    upload.single("cover"),
+    upload.single("image"),
     (req, res) => {
         try {
             const invitations = readInvitations();
@@ -541,70 +483,36 @@ app.put(
 
             const oldInvitation = invitations[index];
 
-            const price = req.body.price !== undefined
-                ? Math.max(0, Number(req.body.price) || 0)
-                : Number(oldInvitation.price) || 0;
-
-            const discountType = req.body.discountType !== undefined
-                ? req.body.discountType
-                : oldInvitation.discountType || "none";
-
-            const oldDiscountValue = Number(
-                oldInvitation.discountValue ?? oldInvitation.discount ?? 0
-            );
-
-            const discountValue = discountType === "none"
-                ? 0
-                : req.body.discountValue !== undefined
-                    ? Math.max(0, Number(req.body.discountValue) || 0)
-                    : oldDiscountValue;
-
-            const projectUrl = req.body.projectUrl !== undefined
-                ? req.body.projectUrl
-                : oldInvitation.projectUrl || oldInvitation.previewLink || "";
-
-            const name = req.body.name !== undefined
-                ? req.body.name
-                : oldInvitation.name || oldInvitation.title || "";
-
             const updatedInvitation = {
                 ...oldInvitation,
 
-                name,
-                title: name,
+                title: req.body.title ?? oldInvitation.title,
+                price: req.body.price !== undefined
+                    ? Number(req.body.price) || 0
+                    : oldInvitation.price,
 
-                category: req.body.category ?? oldInvitation.category ?? "",
+                discount: req.body.discount !== undefined
+                    ? Number(req.body.discount) || 0
+                    : oldInvitation.discount,
 
-                projectUrl,
-                previewLink: projectUrl,
+                discountType: req.body.discountType || oldInvitation.discountType || "percent",
 
-                description: req.body.description ?? oldInvitation.description ?? "",
-
-                characteristics: req.body.characteristics !== undefined
-                    ? req.body.characteristics
-                        .split("\n")
-                        .map(item => item.trim())
-                        .filter(Boolean)
-                    : oldInvitation.characteristics || [],
-
-                price,
-
-                discount: discountValue,
-                discountValue,
-                discountType,
-
-                finalPrice: calculateFinalPrice(
-                    price,
-                    discountValue,
-                    discountType
-                ),
+                description: req.body.description ?? oldInvitation.description,
+                category: req.body.category ?? oldInvitation.category,
+                previewLink: req.body.previewLink ?? oldInvitation.previewLink,
 
                 image: req.file
                     ? `/uploads/${req.file.filename}`
-                    : oldInvitation.image || "",
+                    : oldInvitation.image,
 
                 updatedAt: new Date().toISOString()
             };
+
+            updatedInvitation.finalPrice = calculateFinalPrice(
+                updatedInvitation.price,
+                updatedInvitation.discount,
+                updatedInvitation.discountType
+            );
 
             if (req.file && oldInvitation.image) {
                 deleteUploadedImage(oldInvitation.image);
@@ -681,27 +589,23 @@ app.post("/api/orders", async (req, res) => {
     try {
         const orderData = req.body || {};
 
+        // Customer name
         const customerName = String(
             orderData.name ||
             [orderData.firstName, orderData.lastName]
                 .filter(Boolean)
                 .join(" ") ||
-            orderData.customerName ||
             ""
         ).trim();
 
-        const phone = String(
-            orderData.phone || orderData.customerPhone || ""
-        ).trim();
-
-        const email = String(
-            orderData.email || orderData.customerEmail || ""
-        ).trim();
-
+        // Customer information
+        const phone = String(orderData.phone || "").trim();
+        const email = String(orderData.email || "").trim();
         const customerMessage = String(
             orderData.message || orderData.customerMessage || ""
         ).trim();
 
+        // Invitation information
         const invitationName = String(
             orderData.invitation ||
             orderData.invitationName ||
@@ -710,6 +614,7 @@ app.post("/api/orders", async (req, res) => {
             ""
         ).trim();
 
+        // Price
         const totalPrice =
             orderData.totalPrice ??
             orderData.finalPrice ??
@@ -733,21 +638,27 @@ app.post("/api/orders", async (req, res) => {
             createdAt: new Date().toISOString()
         };
 
+        // Save order
         const orders = readOrders();
 
         orders.unshift(order);
         saveOrders(orders);
 
+        // Format price
         const formattedPrice =
             new Intl.NumberFormat("hy-AM").format(order.totalPrice) + " ֏";
 
+        // Telegram notification
         const telegramMessage =
             `🛍️ <b>Նոր պատվեր — Magic Day</b>\n\n` +
             `👤 Անուն՝ ${escapeHTML(customerName || "Նշված չէ")}\n` +
             `📞 Հեռախոս՝ ${escapeHTML(phone || "Նշված չէ")}\n` +
             `📧 Email՝ ${escapeHTML(email || "Նշված չէ")}\n` +
             `💌 Հրավիրատոմս՝ ${escapeHTML(invitationName || "Նշված չէ")}\n` +
-            `💰 Գին՝ ${escapeHTML(formattedPrice)}`;
+            `💰 Գին՝ ${escapeHTML(formattedPrice)}` +
+            (customerMessage
+                ? `\n\n📝 <b>Հաճախորդի հաղորդագրությունը</b>\n${escapeHTML(customerMessage)}`
+                : "");
 
         await sendTelegramMessage(telegramMessage);
 
