@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Հրավիրատոմսեր | Magic Day</title>
+    <meta name="description" content="Դիտեք Magic Day-ի թվային հրավիրատոմսերի կատալոգը և ընտրեք Ձեր միջոցառման համար համապատասխան տարբերակը։">
+
+    <link rel="icon" href="MagicDay.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a href="index.html" class="logo">
+            <img src="MagicDay.png" alt="Magic Day">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Գլխավոր</a>
+            <a href="index.html#about">Մեր մասին</a>
+            <a href="catalog.html" class="active">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="contact.html">Կապ</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="tel:+37477294512" class="header-phone">
+                +374 77 294512
+            </a>
+        </div>
+
+        <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Բացել մենյուն"
+                aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="index.html">Գլխավոր</a>
+        <a href="index.html#about">Մեր մասին</a>
+        <a href="catalog.html" class="active">Հրավիրատոմսեր</a>
+        <a href="how-to-order.html">Ինչպես պատվիրել</a>
+        <a href="contact.html">Կապ</a>
+        <a href="tel:+37477294512">+374 77 294512</a>
+    </nav>
+</header>
+
+<main class="catalog-page">
+
+    <section class="catalog-intro">
+        <span class="eyebrow">ՄԵՐ ՀԱՎԱՔԱԾՈՒՆ</span>
+
+        <h1>Թվային հրավիրատոմսեր</h1>
+
+        <p>
+            Ընտրեք Ձեր կարևոր օրվա համար նախատեսված հրավիրատոմսը։
+            Յուրաքանչյուր դիզայն ստեղծված է՝ Ձեր օրը ավելի յուրահատուկ դարձնելու համար։
+        </p>
+    </section>
+
+    <div class="catalog-category-list">
+        <button class="category-filter" data-category="wedding">
+            <img src="images/all.jpg" alt="Հարսանիք">
+            <span>Բոլորը</span>
+        </button>
+
+        <button class="category-filter" data-category="wedding">
+            <img src="images/wedding.jpg" alt="Հարսանիք">
+            <span>Հարսանիք</span>
+        </button>
+
+        <button class="category-filter" data-category="baptism">
+            <img src="images/baptism.jpeg" alt="Մկրտություն">
+            <span>Մկրտություն</span>
+        </button>
+
+        <button class="category-filter" data-category="engagement">
+            <img src="images/engagement.jpg" alt="Նշանադրություն">
+            <span>Նշանադրություն</span>
+        </button>
+
+        <button class="category-filter" data-category="birthday">
+            <img src="images/birthday.jpg" alt="Ծննդյան տարեդարձ">
+            <span>Ծննդյան տարեդարձ</span>
+        </button>
+
+        <button class="category-filter" data-category="commercial">
+            <img src="images/commercial.jpg" alt="Կորպորատիվ">
+            <span>Կորպորատիվ</span>
+        </button>
+
+        <button class="category-filter" data-category="other">
+            <img src="images/other.jpg" alt="Այլ">
+            <span>Այլ</span>
+        </button>
+    </div>
+
+    <section class="catalog-toolbar">
+
+        <div class="catalog-toolbar-left">
+            <h2>Մեր հրավիրատոմսերը</h2>
+            <span id="resultsCount"></span>
+        </div>
+
+        <div class="catalog-toolbar-right">
+
+            <select id="priceFilter" aria-label="Ֆիլտրել ըստ գնի">
+                <option value="all">Բոլոր գները</option>
+                <option value="0-3000">Մինչև 3,000 ֏</option>
+                <option value="3000-5000">3,000–5,000 ֏</option>
+                <option value="5000-8000">5,000–8,000 ֏</option>
+                <option value="8000-999999">8,000 ֏ և ավելի</option>
+            </select>
+
+            <select id="sortFilter" aria-label="Տեսակավորել">
+                <option value="default">Սկզբնական</option>
+                <option value="price-low">Գինը՝ ցածրից բարձր</option>
+                <option value="price-high">Գինը՝ բարձրից ցածր</option>
+                <option value="name">Անվան հերթականությամբ</option>
+            </select>
+
+        </div>
+
+    </section>
+
+    <section class="catalog-products">
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Ապրանքները բեռնվում են main.js ֆայլից -->
+        </div>
+
+        <div class="catalog-empty" id="catalogEmpty" hidden>
+            <h3>Հրավիրատոմսեր չեն գտնվել</h3>
+            <p>Փորձեք փոխել ֆիլտրերը։</p>
+            <button type="button" id="resetFilters" class="btn">
+                Մաքրել ֆիլտրերը
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- PREVIEW MODAL -->
+<div class="preview-modal" id="previewModal" aria-hidden="true">
+
+    <div class="preview-modal-content">
+
+        <button
+                type="button"
+                class="preview-close"
+                id="closePreview"
+                aria-label="Փակել">
+            ×
+        </button>
+
+        <div class="preview-frame-wrapper">
+            <iframe
+                    id="previewFrame"
+                    src="about:blank"
+                    title="Հրավիրատոմսի նախադիտում"
+                    loading="lazy">
+            </iframe>
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+
+        <div class="footer-brand">
+            <a href="index.html">
+                <img src="MagicDay.png" alt="Magic Day">
+            </a>
+            <p>Ձեր հիշարժան պահերի գեղեցիկ սկիզբը։</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>Հղումներ</h3>
+            <a href="index.html">Գլխավոր</a>
+            <a href="index.html#about">Մեր մասին</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="contact.html">Կապ</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Կապ մեզ հետ</h3>
+            <a href="tel:+37477294512">+374 77 294512</a>
+            <a href="mailto:magicday.invitations@gmail.com">
+                magicday.invitations@gmail.com
+            </a>
+            <a href="https://www.instagram.com/magicday.invitations/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://t.me/MagicDayInvitations" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a href="https://wa.me/37477294512" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։
+    </div>
+</footer>
+
+<script src="main.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        // MOBILE MENU
+        const menuToggle = document.getElementById("menuToggle");
+        const mobileNav = document.getElementById("mobileNav");
+
+        if (menuToggle && mobileNav) {
+            menuToggle.addEventListener("click", () => {
+                const isOpen = mobileNav.classList.toggle("active");
+
+                menuToggle.classList.toggle("active", isOpen);
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            mobileNav.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", () => {
+                    mobileNav.classList.remove("active");
+                    menuToggle.classList.remove("active");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                });
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>

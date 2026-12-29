@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Պատվերի ամփոփում | Magic Day</title>
+
+    <link rel="icon" href="MagicDay.png">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .summary-page {
+            min-height: 75vh;
+            padding: 70px 20px 90px;
+            background: #F8F5EF;
+        }
+
+        .summary-container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .summary-card {
+            background: #FFFDFA;
+            border: 1px solid #E9E0D2;
+            border-radius: 22px;
+            padding: 45px;
+            box-shadow: 0 15px 50px rgba(70, 55, 30, 0.06);
+        }
+
+        .summary-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .summary-heading .section-label {
+            color: #B08B51;
+            letter-spacing: 3px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .summary-heading h1 {
+            font-family: 'Noto Serif Armenian', serif;
+            font-size: 32px;
+            margin: 14px 0;
+            color: #30291F;
+        }
+
+        .summary-heading p {
+            color: #81786D;
+        }
+
+        .summary-divider {
+            border: none;
+            border-top: 1px solid #E9E0D2;
+            margin: 25px 0;
+        }
+
+        .summary-section h2 {
+            font-family: 'Noto Serif Armenian', serif;
+            font-size: 19px;
+            margin-bottom: 20px;
+            color: #30291F;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 12px 0;
+            color: #62594F;
+            border-bottom: 1px solid #F0EBE3;
+        }
+
+        .summary-row strong {
+            color: #30291F;
+            text-align: right;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 22px;
+            margin-top: 25px;
+            border-radius: 14px;
+            background: #F4EEE3;
+            color: #30291F;
+            font-size: 18px;
+        }
+
+        .summary-total strong {
+            color: #A47C3F;
+            font-size: 23px;
+        }
+
+        .summary-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-top: 30px;
+        }
+
+        .summary-actions button,
+        .summary-actions a {
+            width: 100%;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .confirm-order-btn {
+            background: #B08B51;
+            color: white;
+            border: none;
+        }
+
+        .edit-order-btn {
+            background: transparent;
+            border: 1px solid #D8C8AD;
+            color: #786344;
+        }
+
+        .summary-note {
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #958B7F;
+            margin-top: 22px;
+        }
+
+        .summary-error {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        @media (max-width: 600px) {
+            .summary-page {
+                padding: 35px 14px 55px;
+            }
+
+            .summary-card {
+                padding: 25px 18px;
+            }
+
+            .summary-heading h1 {
+                font-size: 25px;
+            }
+
+            .summary-row {
+                font-size: 13px;
+            }
+
+            .summary-total {
+                font-size: 15px;
+            }
+
+            .summary-total strong {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a href="index.html" class="logo">
+            <img src="MagicDay.png" alt="Magic Day">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Գլխավոր</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="index.html#about">Մեր մասին</a>
+        </nav>
+
+        <a href="tel:+37477294512" class="header-phone">
+            +374 77 294512
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Բացել ցանկը">
+            ☰
+        </button>
+
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="index.html">Գլխավոր</a>
+        <a href="catalog.html">Հրավիրատոմսեր</a>
+        <a href="how-to-order.html">Ինչպես պատվիրել</a>
+        <a href="index.html#about">Մեր մասին</a>
+        <a href="tel:+37477294512">+374 77 294512</a>
+    </nav>
+</header>
+
+
+<main class="summary-page">
+
+    <div class="summary-container">
+
+        <div class="summary-card" id="summaryCard">
+
+            <div class="summary-heading">
+                <span class="section-label">MAGIC DAY</span>
+                <h1>Պատվերի ամփոփում</h1>
+                <p>Խնդրում ենք ստուգել ձեր պատվերի տվյալները։</p>
+            </div>
+
+            <hr class="summary-divider">
+
+            <section class="summary-section">
+                <h2>Հրավիրատոմս</h2>
+
+                <div class="summary-row">
+                    <span>Անվանում</span>
+                    <strong id="summaryInvitation">—</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Հրավիրատոմսի արժեք</span>
+                    <strong id="summaryBasePrice">—</strong>
+                </div>
+            </section>
+
+            <hr class="summary-divider">
+
+            <section class="summary-section">
+                <h2>Ընտրված հավելումներ</h2>
+                <div id="summaryExtras"></div>
+            </section>
+
+            <hr class="summary-divider">
+
+            <section class="summary-section">
+                <h2>Պատվիրատուի տվյալներ</h2>
+
+                <div class="summary-row">
+                    <span>Անուն</span>
+                    <strong id="summaryName">—</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Հեռախոսահամար</span>
+                    <strong id="summaryPhone">—</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Էլեկտրոնային հասցե</span>
+                    <strong id="summaryEmail">—</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Լրացուցիչ տեղեկություն</span>
+                    <strong id="summaryMessage">—</strong>
+                </div>
+            </section>
+
+            <div class="summary-total">
+                <span>Ընդհանուր արժեք</span>
+                <strong id="summaryTotal">—</strong>
+            </div>
+
+            <div class="summary-actions">
+                <button class="confirm-order-btn" id="confirmOrderBtn">
+                    Հաստատել պատվերը
+                </button>
+
+                <a href="javascript:history.back()" class="edit-order-btn">
+                    Վերադառնալ և փոփոխել
+                </a>
+            </div>
+
+            <p class="summary-note">
+                Պատվերը հաստատելուց հետո մեր թիմը կկապվի ձեզ հետ։
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<footer class="site-footer">
+    <div class="footer-content">
+
+        <div class="footer-brand">
+            <img src="MagicDay.png" alt="Magic Day">
+            <p>Ձեր կարևոր պահերը՝ գեղեցիկ ձևով։</p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Հղումներ</h3>
+            <a href="index.html">Գլխավոր</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Կապ մեզ հետ</h3>
+            <a href="tel:+37477294512">+374 77 294512</a>
+            <a href="https://t.me/MagicDayInvitations">Telegram</a>
+            <a href="https://www.instagram.com/magicday.invitations/">Instagram</a>
+            <a href="https://wa.me/37477294512">WhatsApp</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։
+    </div>
+</footer>
+
+
+<script src="order-summary.js"></script>
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileNav = document.getElementById("mobileNav");
+
+    if (menuToggle && mobileNav) {
+        menuToggle.addEventListener("click", () => {
+            mobileNav.classList.toggle("active");
+        });
+    }
+</script>
+
+</body>
+</html>

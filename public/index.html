@@ -1,1 +1,342 @@
 
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Magic Day | Թվային հրավիրատոմսեր</title>
+  <meta name="description" content="Ստեղծեք Ձեր յուրահատուկ թվային հրավիրատոմսը Magic Day-ի միջոցով։ Գեղեցիկ հրավիրատոմսեր հարսանիքի, մկրտության և այլ կարևոր առիթների համար։">
+
+  <link rel="icon" href="MagicDay.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+
+    <a href="index.html" class="logo">
+      <img src="MagicDay.png" alt="Magic Day">
+    </a>
+
+    <nav class="main-nav">
+      <a href="index.html" class="active">Գլխավոր</a>
+      <a href="#about">Մեր մասին</a>
+      <a href="catalog.html">Հրավիրատոմսեր</a>
+      <a href="how-to-order.html">Ինչպես պատվիրել</a>
+      <a href="contact.html">Կապ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="tel:+37477294512" class="header-phone">
+        +374 77 294512
+      </a>
+    </div>
+
+    <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Բացել մենյուն"
+            aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="index.html" class="active">Գլխավոր</a>
+    <a href="#about">Մեր մասին</a>
+    <a href="catalog.html">Հրավիրատոմսեր</a>
+    <a href="how-to-order.html">Ինչպես պատվիրել</a>
+    <a href="contact.html">Կապ</a>
+    <a href="tel:+37477294512">+374 77 294512</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+
+      <span class="eyebrow">ՁԵՐ ՀԱՏՈՒԿ ՕՐԵՐԻ ՀԱՄԱՐ</span>
+
+      <h1>
+        Ձեր կարևոր պահերը՝
+        <span>ավելի հիշարժան</span>
+      </h1>
+
+      <p>
+        Ստեղծում ենք գեղեցիկ և ժամանակակից թվային հրավիրատոմսեր,
+        որոնք Ձեր կարևոր իրադարձություններին հաղորդում են
+        յուրահատուկ շունչ։
+      </p>
+
+      <div class="hero-buttons">
+        <a href="catalog.html" class="btn">
+          Դիտել հրավիրատոմսերը
+        </a>
+
+        <a href="how-to-order.html" class="text-link">
+          Ինչպես պատվիրել
+        </a>
+      </div>
+
+
+    </div>
+
+    <div class="hero-image">
+      <img
+              src="images/hero.jpg"
+              alt="Magic Day թվային հրավիրատոմս"
+              onerror="this.style.display='none'">
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+
+    <div class="section-heading">
+      <span class="eyebrow">ԸՆՏՐԵՔ ՁԵՐ ԱՌԻԹԸ</span>
+      <h2>Հրավիրատոմսեր յուրաքանչյուր առիթի համար</h2>
+      <p>
+        Յուրաքանչյուր կարևոր պահ արժանի է իր յուրահատուկ հրավիրատոմսին։
+      </p>
+    </div>
+
+    <div class="categories-grid">
+
+      <a href="catalog.html?category=wedding" class="category-card">
+        <div class="category-image">
+          <img src="images/wedding.jpg" alt="Հարսանեկան հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Հարսանիք</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+      <a href="catalog.html?category=baptism" class="category-card">
+        <div class="category-image">
+          <img src="images/baptism.jpeg" alt="Մկրտության հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Մկրտություն</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+      <a href="catalog.html?category=engagement" class="category-card">
+        <div class="category-image">
+          <img src="images/engagement.jpg" alt="Նշանադրության հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Նշանադրություն</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+      <a href="catalog.html?category=birthday" class="category-card">
+        <div class="category-image">
+          <img src="images/birthday.jpg" alt="Ծննդյան հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Ծննդյան տարեդարձ</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+      <a href="catalog.html?category=commercial" class="category-card">
+        <div class="category-image">
+          <img src="images/commercial.jpg" alt="Կորպորատիվ հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Կորպորատիվ</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+      <a href="catalog.html?category=other" class="category-card">
+        <div class="category-image">
+          <img src="images/other.jpg" alt="Այլ միջոցառումների հրավիրատոմս"
+               onerror="this.style.display='none'">
+        </div>
+        <h3>Այլ առիթներ</h3>
+        <span>Դիտել հավաքածուն</span>
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+
+    <div class="about-image">
+      <img
+              src="images/about.jpg"
+              alt="Magic Day"
+              onerror="this.style.display='none'">
+    </div>
+
+    <div class="about-content">
+
+      <span class="eyebrow">ՄԵՐ ՄԱՍԻՆ</span>
+
+      <h2>Մենք կարևորում ենք Ձեր յուրաքանչյուր պահը</h2>
+
+      <p>
+        Magic Day-ը ստեղծվել է երկու ընկերների՝ Արմանի և Հովոյի կողմից։
+        Մեր նպատակն է ստեղծել գեղեցիկ, ժամանակակից և հարմարավետ
+        թվային հրավիրատոմսեր՝ Ձեր ամենակարևոր իրադարձությունների համար։
+      </p>
+
+      <p>
+        Մենք հավատում ենք, որ նույնիսկ փոքր մանրուքները կարող են
+        մեծ նշանակություն ունենալ։ Այդ պատճառով յուրաքանչյուր
+        հրավիրատոմսի պատրաստմանը մոտենում ենք ուշադրությամբ։
+      </p>
+
+      <a href="catalog.html" class="text-link">
+        Ծանոթանալ հավաքածուին
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+
+    <div class="section-heading">
+      <span class="eyebrow">ԻՆՉՈ՞Ւ MAGIC DAY</span>
+      <h2>Ձեր հարմարավետությունը՝ մեր առաջնահերթությունը</h2>
+    </div>
+
+    <div class="features-grid">
+
+      <article class="feature-card">
+        <div class="feature-icon">✦</div>
+        <h3>Յուրահատուկ դիզայն</h3>
+        <p>
+          Ժամանակակից և գեղեցիկ ձևավորումներ՝ տարբեր միջոցառումների համար։
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">♡</div>
+        <h3>Անհատական մոտեցում</h3>
+        <p>
+          Ձեր նախընտրություններն ու կարևոր մանրամասները հաշվի առնելով։
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">⌁</div>
+        <h3>Հարմարավետ օգտագործում</h3>
+        <p>
+          Թվային հրավիրատոմսը հեշտությամբ կարող եք ուղարկել հյուրերին։
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">◷</div>
+        <h3>Արագ պատրաստում</h3>
+        <p>
+          Պատվերները պատրաստում ենք 1–2 աշխատանքային օրվա ընթացքում։
+        </p>
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+
+    <span class="eyebrow">ՍԿՍԵՆՔ ՄԻԱՍԻՆ</span>
+
+    <h2>Ձեր կարևոր օրը սկսվում է գեղեցիկ հրավերով</h2>
+
+    <p>
+      Ընտրեք Ձեր նախընտրած դիզայնը և պատվիրեք Ձեր թվային հրավիրատոմսը։
+    </p>
+
+    <a href="catalog.html" class="btn">
+      Ընտրել հրավիրատոմսը
+    </a>
+
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+
+    <div class="footer-brand">
+      <a href="index.html">
+        <img src="MagicDay.png" alt="Magic Day">
+      </a>
+      <p>Ձեր հիշարժան պահերի գեղեցիկ սկիզբը։</p>
+    </div>
+
+    <div class="footer-column">
+      <h3>Հղումներ</h3>
+      <a href="index.html">Գլխավոր</a>
+      <a href="#about">Մեր մասին</a>
+      <a href="catalog.html">Հրավիրատոմսեր</a>
+      <a href="how-to-order.html">Ինչպես պատվիրել</a>
+      <a href="contact.html">Կապ</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Կապ մեզ հետ</h3>
+      <a href="tel:+37477294512">+374 77 294512</a>
+      <a href="mailto:magicday.invitations@gmail.com">
+        magicday.invitations@gmail.com
+      </a>
+      <a href="https://www.instagram.com/magicday.invitations/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://t.me/MagicDayInvitations" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a href="https://wa.me/37477294512" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    © 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։
+  </div>
+</footer>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileNav = document.getElementById("mobileNav");
+
+    if (!menuToggle || !mobileNav) return;
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = mobileNav.classList.toggle("active");
+
+      menuToggle.classList.toggle("active", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    mobileNav.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        mobileNav.classList.remove("active");
+        menuToggle.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Հրավիրատոմս | Magic Day</title>
+
+  <link rel="icon" href="/MagicDay.png">
+  <link rel="stylesheet" href="/style.css?v=3">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+
+    <a href="index.html" class="logo">
+      <img src="MagicDay.png" alt="Magic Day">
+    </a>
+
+    <nav class="main-nav">
+      <a href="index.html">Գլխավոր</a>
+      <a href="index.html#about">Մեր մասին</a>
+      <a href="catalog.html">Հրավիրատոմսեր</a>
+      <a href="how-to-order.html">Ինչպես պատվիրել</a>
+      <a href="contact.html">Կապ</a>
+    </nav>
+
+    <a href="tel:+37477294512" class="header-phone">
+      +374 77 294512
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Բացել ցանկը">
+      ☰
+    </button>
+
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="index.html">Գլխավոր</a>
+    <a href="catalog.html">Հրավիրատոմսեր</a>
+    <a href="how-to-order.html">Ինչպես պատվիրել</a>
+    <a href="index.html#about">Մեր մասին</a>
+    <a href="tel:+37477294512">+374 77 294512</a>
+  </nav>
+</header>
+
+
+<main class="invitation-detail-page">
+
+  <div class="container">
+
+    <div class="product-layout">
+
+      <!-- Հրավիրատոմսի տվյալներ -->
+
+      <div class="product-image-wrapper">
+        <img
+                id="productImage"
+                src="MagicDay.png"
+                alt="Հրավիրատոմս"
+                class="product-image"
+        >
+      </div>
+
+      <div class="product-info">
+
+        <span class="section-label">MAGIC DAY COLLECTION</span>
+
+        <h1 id="productName">Հրավիրատոմս</h1>
+
+        <div class="product-price" id="productPrice">
+          0 ֏
+        </div>
+
+        <div class="product-description" id="productDescription">
+          Հրավիրատոմսի նկարագրությունը։
+        </div>
+
+        <div class="product-characteristics">
+          <h3>Բնութագրեր</h3>
+          <div id="productCharacteristics"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Հավելյալ հնարավորություններ -->
+
+    <section class="order-section">
+
+      <div class="section-heading">
+        <span class="section-label">CUSTOMIZE YOUR INVITATION</span>
+        <h2>Հավելյալ հնարավորություններ</h2>
+        <p>Ընտրեք ձեր նախընտրած հավելումները։</p>
+      </div>
+
+      <div class="extras-list">
+
+        <label class="extra-option">
+          <input
+                  type="checkbox"
+                  class="extra-checkbox"
+                  data-name="Dress code"
+                  data-price="2000"
+          >
+          <span>Dress code</span>
+          <strong>+2,000 ֏</strong>
+        </label>
+
+        <label class="extra-option">
+          <input
+                  type="checkbox"
+                  class="extra-checkbox"
+                  name="language"
+                  data-name="Երկլեզու"
+                  data-price="2000"
+          >
+          <span>Երկլեզու</span>
+          <strong>+2,000 ֏</strong>
+        </label>
+
+        <label class="extra-option">
+          <input
+                  type="checkbox"
+                  class="extra-checkbox"
+                  name="language"
+                  data-name="Եռալեզու"
+                  data-price="2500"
+          >
+          <span>Եռալեզու</span>
+          <strong>+2,500 ֏</strong>
+        </label>
+
+        <label class="extra-option">
+          <input
+                  type="checkbox"
+                  class="extra-checkbox"
+                  data-name="Անհատական երաժշտություն"
+                  data-price="3000"
+          >
+          <span>Անհատական երաժշտություն</span>
+          <strong>+3,000 ֏</strong>
+        </label>
+
+      </div>
+
+
+      <!-- Գնի հաշվարկ -->
+
+      <div class="price-summary">
+
+        <div class="price-row">
+          <span>Հրավիրատոմս</span>
+          <strong id="detailBasePrice">0 ֏</strong>
+        </div>
+
+        <div class="price-row">
+          <span>Հավելումներ</span>
+          <strong id="detailExtraPrice">0 ֏</strong>
+        </div>
+
+        <div class="price-total">
+          <span>Ընդհանուր</span>
+          <strong id="detailTotalPrice">0 ֏</strong>
+        </div>
+
+      </div>
+
+    </section>
+    <div class="order-start">
+      <button
+              type="button"
+              id="showOrderForm"
+              class="btn btn-primary"
+      >
+        Շարունակել
+      </button>
+    </div>
+
+    <!-- Պատվերի տվյալներ -->
+
+    <section class="order-section order-form-section" id="orderFormSection" hidden>
+
+      <div class="section-heading">
+        <span class="section-label">CONTACT INFORMATION</span>
+        <h2>Պատվերի տվյալներ</h2>
+        <p>Լրացրեք տվյալները, և մենք կապ կհաստատենք ձեզ հետ։</p>
+      </div>
+
+      <form id="detailOrderForm">
+
+        <div class="form-group">
+          <label for="detailCustomerName">
+            Անուն <span>*</span>
+          </label>
+
+          <input
+                  type="text"
+                  id="detailCustomerName"
+                  name="name"
+                  placeholder="Ձեր անունը"
+                  required
+          >
+        </div>
+
+
+        <div class="form-group">
+          <label for="detailCustomerPhone">
+            Հեռախոսահամար <span>*</span>
+          </label>
+
+          <input
+                  type="tel"
+                  id="detailCustomerPhone"
+                  name="phone"
+                  placeholder="+374 XX XXX XXX"
+                  required
+          >
+        </div>
+
+
+        <div class="form-group">
+          <label for="detailCustomerEmail">
+            Էլեկտրոնային հասցե
+          </label>
+
+          <input
+                  type="email"
+                  id="detailCustomerEmail"
+                  name="email"
+                  placeholder="example@email.com"
+          >
+        </div>
+
+
+        <div class="form-group">
+          <label for="detailCustomerMessage">
+            Լրացուցիչ տեղեկություն
+          </label>
+
+          <textarea
+                  id="detailCustomerMessage"
+                  name="message"
+                  rows="4"
+                  placeholder="Գրեք ձեր ցանկությունները..."
+          ></textarea>
+        </div>
+
+
+        <button
+                type="submit"
+                id="detailSubmit"
+                class="btn btn-primary"
+        >
+          Կատարել պատվերը
+        </button>
+
+        <p id="detailFormMessage" class="form-message"></p>
+
+      </form>
+
+    </section>
+
+  </div>
+
+</main>
+
+
+<!-- Footer -->
+
+<footer class="site-footer">
+
+  <div class="footer-content">
+
+    <div class="footer-brand">
+      <img src="MagicDay.png" alt="Magic Day">
+      <p>Ձեր կարևոր պահերը՝ գեղեցիկ ձևով։</p>
+    </div>
+
+    <div class="footer-links">
+      <h3>Հղումներ</h3>
+      <a href="index.html">Գլխավոր</a>
+      <a href="catalog.html">Հրավիրատոմսեր</a>
+      <a href="how-to-order.html">Ինչպես պատվիրել</a>
+    </div>
+
+    <div class="footer-contact">
+      <h3>Կապ մեզ հետ</h3>
+      <a href="tel:+37477294512">+374 77 294512</a>
+      <a href="https://t.me/MagicDayInvitations" target="_blank">Telegram</a>
+      <a href="https://www.instagram.com/magicday.invitations/" target="_blank">Instagram</a>
+      <a href="https://wa.me/37477294512" target="_blank">WhatsApp</a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    © 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։
+  </div>
+
+</footer>
+
+
+<script>
+  const menuToggle = document.getElementById("menuToggle");
+  const mobileNav = document.getElementById("mobileNav");
+
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener("click", () => {
+      mobileNav.classList.toggle("active");
+    });
+  }
+</script>
+
+<script src="invitation.js"></script>
+
+<script>
+    const continueButton = document.getElementById("showOrderForm");
+    const orderSection = document.getElementById("orderFormSection");
+
+    if (continueButton && orderSection) {
+        continueButton.addEventListener("click", function () {
+            orderSection.hidden = false;
+            orderSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

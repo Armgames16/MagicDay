@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Կապ | Magic Day</title>
+    <meta name="description" content="Կապ հաստատեք Magic Day-ի հետ՝ Ձեր թվային հրավիրատոմսը պատվիրելու համար։">
+
+    <link rel="icon" href="MagicDay.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a href="index.html" class="logo">
+            <img src="MagicDay.png" alt="Magic Day">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Գլխավոր</a>
+            <a href="index.html#about">Մեր մասին</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="contact.html" class="active">Կապ</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="tel:+37477294512" class="header-phone">
+                +374 77 294512
+            </a>
+        </div>
+
+        <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Բացել մենյուն"
+                aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="index.html">Գլխավոր</a>
+        <a href="index.html#about">Մեր մասին</a>
+        <a href="catalog.html">Հրավիրատոմսեր</a>
+        <a href="how-to-order.html">Ինչպես պատվիրել</a>
+        <a href="contact.html" class="active">Կապ</a>
+        <a href="tel:+37477294512">+374 77 294512</a>
+    </nav>
+</header>
+
+<main class="contact-page">
+
+    <div class="contact-heading">
+        <span class="eyebrow">ՄԵՆՔ ՄԻՇՏ ՊԱՏՐԱՍՏ ԵՆՔ ՕԳՆԵԼ</span>
+
+        <h1>Կապ հաստատեք մեզ հետ</h1>
+
+        <p>
+            Ունե՞ք հարց կամ ցանկանում եք պատվիրել հրավիրատոմս։
+            Գրեք մեզ, և մենք սիրով կպատասխանենք։
+        </p>
+    </div>
+
+    <div class="contact-layout">
+
+        <section class="contact-info">
+            <h2>Մեր կապի տվյալները</h2>
+
+            <p>
+                Ընտրեք Ձեզ հարմար տարբերակը և կապ հաստատեք Magic Day-ի հետ։
+            </p>
+
+            <div class="contact-detail">
+                <span class="contact-detail-icon">☎</span>
+                <div>
+                    <h3>Հեռախոս</h3>
+                    <a href="tel:+37477294512">+374 77 294512</a>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span class="contact-detail-icon">✉</span>
+                <div>
+                    <h3>Էլեկտրոնային հասցե</h3>
+                    <a href="mailto:magicday.invitations@gmail.com">
+                        magicday.invitations@gmail.com
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span class="contact-detail-icon">◎</span>
+                <div>
+                    <h3>Instagram</h3>
+                    <a href="https://www.instagram.com/magicday.invitations/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        @magicday.invitations
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span class="contact-detail-icon">➤</span>
+                <div>
+                    <h3>Telegram</h3>
+                    <a href="https://t.me/MagicDayInvitations"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        @MagicDayInvitations
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <span class="contact-detail-icon">◉</span>
+                <div>
+                    <h3>WhatsApp</h3>
+                    <a href="https://wa.me/37477294512"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Գրել WhatsApp-ով
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-working-note">
+                <strong>Պատրաստման ժամկետը</strong>
+                <p>1–2 աշխատանքային օր</p>
+            </div>
+        </section>
+
+        <section class="contact-form-wrapper">
+
+            <h2>Ուղարկել հաղորդագրություն</h2>
+
+            <p>
+                Լրացրեք ձևը, և մենք հնարավորինս շուտ կկապվենք Ձեզ հետ։
+            </p>
+
+            <form id="contactForm" class="contact-form">
+
+                <div class="contact-fields">
+
+                    <div class="contact-field">
+                        <label for="firstName">Անուն *</label>
+                        <input
+                                type="text"
+                                id="firstName"
+                                name="firstName"
+                                placeholder="Ձեր անունը"
+                                required>
+                    </div>
+
+                    <div class="contact-field">
+                        <label for="lastName">Ազգանուն *</label>
+                        <input
+                                type="text"
+                                id="lastName"
+                                name="lastName"
+                                placeholder="Ձեր ազգանունը"
+                                required>
+                    </div>
+
+                    <div class="contact-field">
+                        <label for="phone">Հեռախոսահամար *</label>
+                        <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="+374 XX XXX XXX"
+                                required>
+                    </div>
+
+                    <div class="contact-field">
+                        <label for="email">Էլեկտրոնային հասցե</label>
+                        <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="example@gmail.com">
+                    </div>
+
+                    <div class="contact-field full-width">
+                        <label for="eventType">Միջոցառման տեսակը</label>
+                        <select id="eventType" name="eventType">
+                            <option value="">Ընտրեք միջոցառումը</option>
+                            <option value="Հարսանիք">Հարսանիք</option>
+                            <option value="Մկրտություն">Մկրտություն</option>
+                            <option value="Նշանադրություն">Նշանադրություն</option>
+                            <option value="Ծննդյան տարեդարձ">Ծննդյան տարեդարձ</option>
+                            <option value="Կորպորատիվ միջոցառում">Կորպորատիվ միջոցառում</option>
+                            <option value="Այլ">Այլ</option>
+                        </select>
+                    </div>
+
+                    <div class="contact-field full-width">
+                        <label for="message">Հաղորդագրություն *</label>
+                        <textarea
+                                id="message"
+                                name="message"
+                                rows="5"
+                                placeholder="Գրեք Ձեր հաղորդագրությունը..."
+                                required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Ընտրիր պատասխանի ստացման եղանակը *</label>
+
+                        <div class="response-methods">
+                            <label class="response-option">
+                                <input type="radio" name="responseMethod" value="WhatsApp" required>
+                                <span>WhatsApp</span>
+                            </label>
+
+                            <label class="response-option">
+                                <input type="radio" name="responseMethod" value="Telegram">
+                                <span>Telegram</span>
+                            </label>
+
+                            <label class="response-option">
+                                <input type="radio" name="responseMethod" value="Հեռախոսազանգ">
+                                <span>Հեռախոսազանգ</span>
+                            </label>
+
+                            <label class="response-option">
+                                <input type="radio" name="responseMethod" value="Էլեկտրոնային փոստ">
+                                <span>Էլեկտրոնային փոստ</span>
+                            </label>
+
+                            <label class="response-option">
+                                <input type="radio" name="responseMethod" value="Ցանկացած հարմար եղանակ">
+                                <span>Ցանկացած հարմար եղանակ</span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="contact-submit" id="contactSubmit">
+                    Ուղարկել հաղորդագրությունը
+                </button>
+
+                <div
+                        id="contactMessage"
+                        class="form-message"
+                        role="status"
+                        aria-live="polite">
+                </div>
+
+            </form>
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+
+        <div class="footer-brand">
+            <a href="index.html">
+                <img src="MagicDay.png" alt="Magic Day">
+            </a>
+            <p>Ձեր հիշարժան պահերի գեղեցիկ սկիզբը։</p>
+        </div>
+
+        <div class="footer-column">
+            <h3>Հղումներ</h3>
+            <a href="index.html">Գլխավոր</a>
+            <a href="index.html#about">Մեր մասին</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="contact.html">Կապ</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Կապ մեզ հետ</h3>
+            <a href="tel:+37477294512">+374 77 294512</a>
+            <a href="mailto:magicday.invitations@gmail.com">
+                magicday.invitations@gmail.com
+            </a>
+            <a href="https://www.instagram.com/magicday.invitations/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://t.me/MagicDayInvitations" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a href="https://wa.me/37477294512" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։
+    </div>
+</footer>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        // MOBILE MENU
+        const menuToggle = document.getElementById("menuToggle");
+        const mobileNav = document.getElementById("mobileNav");
+
+        if (menuToggle && mobileNav) {
+            menuToggle.addEventListener("click", () => {
+                const isOpen = mobileNav.classList.toggle("active");
+
+                menuToggle.classList.toggle("active", isOpen);
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            mobileNav.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", () => {
+                    mobileNav.classList.remove("active");
+                    menuToggle.classList.remove("active");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                });
+            });
+        }
+
+        // CONTACT FORM
+        const contactForm = document.getElementById("contactForm");
+        const contactMessage = document.getElementById("contactMessage");
+        const contactSubmit = document.getElementById("contactSubmit");
+
+        if (!contactForm) return;
+
+        contactForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(contactForm);
+
+            const selectedMethod = contactForm.querySelector(
+                'input[name="responseMethod"]:checked'
+            );
+
+            contactMessage.textContent = "";
+            contactMessage.className = "form-message";
+
+            if (!selectedMethod) {
+                contactMessage.textContent =
+                    "Խնդրում ենք ընտրել պատասխանի ստացման եղանակը։";
+                contactMessage.classList.add("error");
+                return;
+            }
+
+            const data = {
+                firstName: formData.get("firstName").trim(),
+                lastName: formData.get("lastName").trim(),
+                phone: formData.get("phone").trim(),
+                email: formData.get("email").trim(),
+                eventType: formData.get("eventType"),
+                message: formData.get("message").trim(),
+                responseMethod: selectedMethod.value
+            };
+
+            contactSubmit.disabled = true;
+            contactSubmit.textContent = "Ուղարկվում է...";
+
+            try {
+                const response = await fetch("/api/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Չհաջողվեց ուղարկել հաղորդագրությունը։"
+                    );
+                }
+
+                contactMessage.textContent =
+                    "Ձեր հաղորդագրությունը հաջողությամբ ուղարկվեց։ Շնորհակալություն։";
+
+                contactMessage.classList.add("success");
+                contactForm.reset();
+
+            } catch (error) {
+                contactMessage.textContent =
+                    error.message || "Տեղի ունեցավ սխալ։ Խնդրում ենք փորձել կրկին։";
+
+                contactMessage.classList.add("error");
+
+            } finally {
+                contactSubmit.disabled = false;
+                contactSubmit.textContent = "Ուղարկել հաղորդագրությունը";
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>

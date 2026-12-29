@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Magic Day</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-page {
+            max-width: 1250px;
+            margin: auto;
+            padding: 50px 24px 90px;
+        }
+
+        .admin-heading {
+            margin-bottom: 35px;
+        }
+
+        .admin-heading h1 {
+            font-family: "Noto Serif Armenian", serif;
+            font-size: 36px;
+            margin: 10px 0;
+        }
+
+        .admin-heading p,
+        .admin-status {
+            color: #827a6e;
+        }
+
+        .admin-login {
+            max-width: 430px;
+            margin: 90px auto;
+            padding: 35px;
+            background: #fff;
+            border: 1px solid #e9dfd0;
+            border-radius: 18px;
+        }
+
+        .admin-login h2 {
+            font-family: "Noto Serif Armenian", serif;
+            margin-bottom: 10px;
+        }
+
+        .admin-login input,
+        .admin-form input,
+        .admin-form select,
+        .admin-form textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #e5dccf;
+            background: #fff;
+            border-radius: 9px;
+            font: inherit;
+            color: #39342e;
+            outline: none;
+        }
+
+        .admin-login input:focus,
+        .admin-form input:focus,
+        .admin-form select:focus,
+        .admin-form textarea:focus {
+            border-color: #b79a68;
+        }
+
+        .admin-login input {
+            margin: 20px 0 15px;
+        }
+
+        .admin-login button,
+        .admin-form button {
+            width: 100%;
+        }
+
+        .admin-message {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #a34b42;
+        }
+
+        .admin-dashboard {
+            display: none;
+        }
+
+        .admin-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e6ddcf;
+        }
+
+        .admin-tab {
+            border: none;
+            background: transparent;
+            padding: 14px 20px;
+            color: #827a6e;
+            font: inherit;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .admin-tab.active {
+            color: #8b7045;
+            border-color: #a98b5a;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-card {
+            background: #fff;
+            border: 1px solid #e9dfd0;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .admin-card h2 {
+            font-family: "Noto Serif Armenian", serif;
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .admin-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .admin-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .admin-field label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .admin-field textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .admin-hint {
+            color: #928879;
+            font-size: 12px;
+        }
+
+        .admin-form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .admin-form-actions button {
+            width: auto;
+        }
+
+        .admin-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f8f5ef;
+        }
+
+        .admin-preview img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .admin-preview p {
+            font-size: 13px;
+            color: #827a6e;
+        }
+
+        .admin-items-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .admin-item-card {
+            background: #fff;
+            border: 1px solid #e9dfd0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .admin-item-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            background: #f1ede5;
+        }
+
+        .admin-item-info {
+            padding: 16px;
+        }
+
+        .admin-item-info h3 {
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .admin-item-info p {
+            font-size: 13px;
+            color: #81796e;
+            margin-bottom: 8px;
+        }
+
+        .admin-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .admin-item-actions button {
+            flex: 1;
+            font: inherit;
+            font-size: 13px;
+            padding: 9px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .admin-order-card {
+            border: 1px solid #e9dfd0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+
+        .admin-order-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .admin-order-heading h3 {
+            font-size: 17px;
+        }
+
+        .admin-order-date {
+            color: #928879;
+            font-size: 12px;
+        }
+
+        .admin-order-details p {
+            font-size: 14px;
+            margin: 7px 0;
+            color: #655d52;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-order-total {
+            font-weight: 800;
+            color: #8b7045 !important;
+        }
+
+        .admin-danger-button {
+            margin-top: 14px;
+            border: 1px solid #e6ddcf;
+            color: #a34b42;
+            background: #fff;
+            border-radius: 7px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .admin-danger-button:hover {
+            background: #fbf2ef;
+        }
+
+        .admin-empty {
+            padding: 35px;
+            text-align: center;
+            color: #8d8375;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e9dfd0;
+        }
+
+        .admin-status {
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .admin-items-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .admin-page {
+                padding: 35px 16px 60px;
+            }
+
+            .admin-form-grid,
+            .admin-items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-heading h1 {
+                font-size: 27px;
+            }
+
+            .admin-card {
+                padding: 18px;
+            }
+
+            .admin-form-actions button {
+                width: 100%;
+            }
+
+            .admin-tab {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a href="index.html" class="logo">
+            <img src="MagicDay.png" alt="Magic Day">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Գլխավոր</a>
+            <a href="catalog.html">Հրավիրատոմսեր</a>
+            <a href="how-to-order.html">Ինչպես պատվիրել</a>
+            <a href="index.html#about">Մեր մասին</a>
+        </nav>
+
+        <a href="tel:+37477294512" class="header-phone">
+            +374 77 294512
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Բացել մենյուն">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="index.html">Գլխավոր</a>
+        <a href="catalog.html">Հրավիրատոմսեր</a>
+        <a href="how-to-order.html">Ինչպես պատվիրել</a>
+        <a href="index.html#about">Մեր մասին</a>
+        <a href="tel:+37477294512">+374 77 294512</a>
+    </nav>
+</header>
+
+<main class="admin-page">
+
+    <section class="admin-heading">
+        <span class="eyebrow">MAGIC DAY MANAGEMENT</span>
+        <h1>Կառավարման վահանակ</h1>
+        <p>Կառավարիր հրավիրատոմսերը, պատվերներն ու հաճախորդների հաղորդագրությունները։</p>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="admin-login" id="adminLogin">
+
+        <h2>Մուտք Admin</h2>
+        <p>Մուտքագրիր կառավարման գաղտնաբառը։</p>
+
+        <form id="loginForm">
+            <input
+                    type="password"
+                    id="adminPassword"
+                    placeholder="Գաղտնաբառ"
+                    autocomplete="current-password"
+                    required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Մուտք գործել
+            </button>
+
+            <p id="loginMessage" class="admin-message"></p>
+        </form>
+
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="admin-dashboard" id="adminDashboard">
+
+        <div class="admin-topbar">
+            <div>
+                <strong>Magic Day Admin</strong>
+                <p class="admin-status">Կառավարման համակարգ</p>
+            </div>
+
+            <button class="btn btn-outline" id="logoutBtn" type="button">
+                Դուրս գալ
+            </button>
+        </div>
+
+        <!-- TABS -->
+        <div class="admin-tabs">
+
+            <button class="admin-tab active" data-tab="invitations" type="button">
+                Հրավիրատոմսեր
+            </button>
+
+            <button class="admin-tab" data-tab="orders" type="button">
+                Պատվերներ
+            </button>
+
+            <button class="admin-tab" data-tab="messages" type="button">
+                Հաղորդագրություններ
+            </button>
+
+        </div>
+
+        <!-- INVITATIONS -->
+        <section class="admin-panel active" id="invitationsPanel">
+
+            <div class="admin-card">
+
+                <h2 id="invFormTitle">Ավելացնել հրավիրատոմս</h2>
+
+                <form id="invitationForm" class="admin-form">
+
+                    <div class="admin-form-grid">
+
+                        <div class="admin-field">
+                            <label for="invName">Անվանում *</label>
+                            <input type="text" id="invName" placeholder="Օրինակ՝ Wedding Invitation" required>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="invCategory">Կատեգորիա *</label>
+                            <select id="invCategory" required>
+                                <option value="wedding">Հարսանիք</option>
+                                <option value="engagement">Նշանադրություն</option>
+                                <option value="baptism">Մկրտություն</option>
+                                <option value="birthday">Ծննդյան օր</option>
+                                <option value="commercial">Միջոցառումներ</option>
+                                <option value="other">Այլ</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-field full">
+                            <label for="invProjectUrl">Արտաքին նախագծի հղում *</label>
+                            <input
+                                    type="url"
+                                    id="invProjectUrl"
+                                    placeholder="https://example.com/invitation"
+                                    required
+                            >
+                            <span class="admin-hint">Այս հղումը կբացվի «Դիտել» կոճակը սեղմելիս։</span>
+                        </div>
+
+                        <div class="admin-field full">
+                            <label for="invCover">Շապիկի նկար</label>
+                            <input
+                                    type="file"
+                                    id="invCover"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                            >
+                            <span class="admin-hint">Առավելագույն չափը՝ 5 MB։ JPG, PNG, WEBP կամ GIF։</span>
+
+                            <div class="admin-preview" id="imagePreview" style="display:none;">
+                                <img id="imagePreviewImg" src="" alt="Նախադիտում">
+                                <p>Նկարի նախադիտում</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-field full">
+                            <label for="invDescription">Նկարագրություն</label>
+                            <textarea id="invDescription" placeholder="Նկարագրիր հրավիրատոմսը..."></textarea>
+                        </div>
+
+                        <div class="admin-field full">
+                            <label for="invCharacteristics">Բնութագրեր</label>
+                            <textarea id="invCharacteristics" placeholder="Յուրաքանչյուր բնութագիրը գրիր նոր տողից։"></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="invPrice">Հիմնական գին (֏) *</label>
+                            <input type="number" id="invPrice" min="0" placeholder="12000" required>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="invDiscountType">Զեղչի տեսակ</label>
+                            <select id="invDiscountType">
+                                <option value="none">Առանց զեղչի</option>
+                                <option value="percent">Տոկոսային զեղչ (%)</option>
+                                <option value="fixed">Ֆիքսված զեղչ (֏)</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="invDiscountValue">Զեղչի չափ</label>
+                            <input type="number" id="invDiscountValue" min="0" value="0" placeholder="0">
+                        </div>
+
+                    </div>
+
+                    <div class="admin-card" style="margin-top:20px;background:#f8f5ef;">
+                        <strong>Գնի նախադիտում</strong>
+                        <p style="margin-top:10px;">
+                            Հիմնական գին՝ <strong id="previewOriginalPrice">0 ֏</strong>
+                        </p>
+                        <p>
+                            Վերջնական գին՝ <strong id="previewFinalPrice">0 ֏</strong>
+                        </p>
+                    </div>
+
+                    <div class="admin-form-actions">
+
+                        <button type="submit" id="saveInvitationBtn" class="btn btn-primary">
+                            Պահպանել
+                        </button>
+
+                        <button
+                                type="button"
+                                id="cancelEditBtn"
+                                class="btn btn-outline"
+                                style="display:none;"
+                        >
+                            Չեղարկել խմբագրումը
+                        </button>
+
+                    </div>
+
+                    <p id="invFormMessage" class="admin-status"></p>
+
+                </form>
+
+            </div>
+
+            <div class="admin-card">
+                <h2>Ավելացված հրավիրատոմսեր</h2>
+
+                <div class="admin-items-grid" id="adminInvitationsList">
+                    <div class="admin-empty">Հրավիրատոմսերը բեռնվում են...</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ORDERS -->
+        <section class="admin-panel" id="ordersPanel">
+
+            <div class="admin-card">
+
+                <div class="admin-topbar">
+                    <h2>Հաճախորդների պատվերներ</h2>
+
+                    <button class="btn btn-outline" id="refreshOrdersBtn" type="button">
+                        Թարմացնել
+                    </button>
+                </div>
+
+                <div id="adminOrdersList">
+                    <div class="admin-empty">Պատվերները բեռնվում են...</div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="admin-panel" id="messagesPanel">
+
+            <div class="admin-card">
+
+                <div class="admin-topbar">
+                    <h2>Հաճախորդների հաղորդագրություններ</h2>
+
+                    <button class="btn btn-outline" id="refreshMessagesBtn" type="button">
+                        Թարմացնել
+                    </button>
+                </div>
+
+                <div id="adminMessagesList">
+                    <div class="admin-empty">Հաղորդագրությունները բեռնվում են...</div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="footer-bottom">
+        <span>© 2026 Magic Day. Բոլոր իրավունքները պաշտպանված են։</span>
+    </div>
+</footer>
+
+<script src="admin.js"></script>
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileNav = document.getElementById("mobileNav");
+
+    menuToggle.addEventListener("click", () => {
+        mobileNav.classList.toggle("active");
+        menuToggle.classList.toggle("active");
+    });
+
+    document.querySelectorAll(".mobile-nav a").forEach(link => {
+        link.addEventListener("click", () => {
+            mobileNav.classList.remove("active");
+            menuToggle.classList.remove("active");
+        });
+    });
+</script>
+
+</body>
+</html>
